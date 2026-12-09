@@ -72,7 +72,8 @@ def logo(root, extra="", link=True, tabindex=None, word="white"):
     inner = (
         '<svg class="logo__mark" viewBox="0 0 155 127.2" aria-hidden="true">'
         '<path fill="#7a99a3" d="M71.54 1.87 0 127.13h33.6L88.53 30.97z"/>'
-        '<path class="m2" d="M66.52 95.95l16.43 30.08L154.92 0h-33.6z"/></svg>'
+        '<path class="m2" d="M66.52 95.95l16.43 30.08L154.92 0h-33.6z"/>'
+        '<path class="m3" d="M99 126.03h32.1L116.3 98.4z"/></svg>'
         f'<img class="logo__word" src="{root}assets/img/wordmark-{word}.png" alt="" width="454" height="136">'
     )
     if link:
@@ -264,7 +265,7 @@ HEAD_JS_HOME = ("<script>(function(d){d.classList.add('js');try{var r=matchMedia
                 "d.classList.add('intro-active');setTimeout(function(){d.classList.remove('intro-active')},7000)}}catch(e){}})(document.documentElement)</script>")
 INTRO = ('<div class="intro" data-intro aria-hidden="true"><div class="intro__overlay"></div><div class="intro__square">'
          '<svg class="intro__mark" viewBox="0 0 155 127.2"><path fill="#7a99a3" d="M71.54 1.87 0 127.13h33.6L88.53 30.97z"/>'
-         '<path fill="#fff" d="M66.52 95.95l16.43 30.08L154.92 0h-33.6z"/></svg></div></div>')
+         '<path fill="#fff" d="M66.52 95.95l16.43 30.08L154.92 0h-33.6z"/><path fill="#fff" d="M99 126.03h32.1L116.3 98.4z"/></svg></div></div>')
 
 
 def page(path, title, desc, body, *, active="", home=False, body_class="", head_extra="", chrome=True, noindex=False, reveal=True):

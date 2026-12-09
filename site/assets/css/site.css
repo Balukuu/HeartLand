@@ -106,6 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .logo { --lh: 26px; display: inline-flex; align-items: flex-end; gap: calc(var(--lh) * .15); text-decoration: none; line-height: 0; }
 .logo__mark { height: calc(var(--lh) * 1.49); width: auto; aspect-ratio: 155 / 127.2; flex: none; }
 .logo__mark .m2 { fill: var(--logo-2, #fff); }
+.logo__mark .m3 { fill: var(--logo-3, var(--logo-2, #fff)); }
 .logo__word { height: var(--lh); width: auto; margin-bottom: calc(var(--lh) * -.02); }
 .logo--navy { --logo-2: var(--navy); }
 
