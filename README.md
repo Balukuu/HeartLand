@@ -5,7 +5,7 @@ No frameworks and no build tooling beyond Python 3 (standard library only).
 
 ```
 images/            team photos (WebP). The build copies these into site/images
-site/              the finished website, deploy this folder to any static host
+site/              the finished website (GitHub Pages publishes this folder; any static host works)
   assets/css/site.css   all styles (hand-written)
   assets/js/site.js     behaviour: menu, search, bios, forms, booking wizard (hand-written)
   assets/js/data.js     generated: data for the booking flow and search
@@ -15,7 +15,28 @@ tools/
   content.py       practice areas, people, sectors, values
   build.py         generates every HTML page + sitemap + data.js
   check.py         link / anchor / alt-text / duplicate-id checker
+.github/workflows/pages.yml   publishes site/ to GitHub Pages on every push to main
 ```
+
+## Publishing on GitHub Pages
+
+The repo is set up to publish itself; nothing to build or upload by hand.
+
+1. Push the repo to GitHub (`origin` is `Balukuu/HeartLand`).
+2. **One time:** repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Push to `main` (or run **Actions → Publish website → Run workflow**). The workflow in `.github/workflows/pages.yml` rebuilds the site,
+   runs `tools/check.py` (a broken link stops the publish) and deploys `site/`.
+4. The site is live at **https://balukuu.github.io/HeartLand/**
+
+If the first run happened before step 2 it will have failed at the "configure-pages" step; switch Pages on and use **Re-run jobs**.
+
+Notes
+- Every internal link is relative, so the site works under the `/HeartLand/` path. The one exception is `404.html`, which GitHub serves for any missing
+  URL at any depth, so it uses links rooted at the site's base path (taken from `site_url`). Open it through the live site, not by double-clicking the file.
+- `site_url` in `tools/config.json` feeds canonical links, social-share tags, `sitemap.xml` and `robots.txt`. It is set to the Pages address.
+  **When the firm's own domain is connected** (Settings → Pages → Custom domain), set `site_url` to it (for example `https://www.hladvocates.com`),
+  rebuild, and commit. `check.py` and the 404 page follow the base path automatically.
+- The workflow needs Python 3.12+ (it pins 3.13). Only the standard library is used, so there is nothing to install.
 
 ## Everyday use
 

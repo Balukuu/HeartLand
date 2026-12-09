@@ -6,3 +6,6 @@
 __MACOSX/
 .DS_Store
 __pycache__/
+
+# local Claude Code settings (browser permissions etc.), not part of the website
+/.claude/
