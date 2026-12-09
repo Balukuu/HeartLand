@@ -1,0 +1,8 @@
+# Source material that stays on disk but is not part of the website repo.
+# The website only needs the converted, web-quality files in images/ and site/.
+/Team Portraits/
+/*.pdf
+/Sunset Port Logistics Skyline.png
+__MACOSX/
+.DS_Store
+__pycache__/

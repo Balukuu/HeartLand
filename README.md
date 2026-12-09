@@ -1,0 +1,91 @@
+# Heartland Advocates website
+
+Static site built from the *Website Redesign* PDF (layout) and the *Firm Profile* PDF (content).
+No frameworks and no build tooling beyond Python 3 (standard library only).
+
+```
+images/            team photos (WebP). The build copies these into site/images
+site/              the finished website, deploy this folder to any static host
+  assets/css/site.css   all styles (hand-written)
+  assets/js/site.js     behaviour: menu, search, bios, forms, booking wizard (hand-written)
+  assets/js/data.js     generated: data for the booking flow and search
+  assets/img/           logo mark, wordmark, favicon, hero placeholder
+tools/
+  config.json      firm facts and switches (see below)
+  content.py       practice areas, people, sectors, values
+  build.py         generates every HTML page + sitemap + data.js
+  check.py         link / anchor / alt-text / duplicate-id checker
+```
+
+## Everyday use
+
+```bash
+python3 tools/build.py          # regenerate site/ after editing config.json or content.py
+python3 tools/check.py          # verify every link, asset and anchor
+python3 -m http.server 8000 -d site   # preview at http://localhost:8000
+```
+
+Edit `site/assets/css/site.css` and `site/assets/js/site.js` directly; the build never overwrites them.
+Rebuilding does overwrite every `.html` file, so make wording changes in `tools/content.py` or `tools/build.py`.
+
+## What still needs real information
+
+Everything below renders as a dashed `[placeholder]` (or hides the feature) until it is set in `tools/config.json`.
+
+| Key | Where it shows |
+| --- | --- |
+| `consultation_fee`, `consultation_length` | Home, every practice page, booking |
+| `advocates_count`, `year_founded` | Nowhere at the moment (the home stats strip was removed; the keys are kept for when it returns) |
+| `office_hours` | Home, contact page |
+| `cancellation_terms` | Booking summary |
+| `whatsapp` (e.g. `256700000000`) | All WhatsApp buttons appear once set; hidden until then |
+| `client_portal_url` | Footer "Client portal" link |
+| `legal_links` (privacy / terms / cookies) | Footer links; hidden until set |
+| `regulatory_note` | Footer line |
+
+## Things that are deliberately not faked
+
+- **Payments.** The booking flow collects area, advocate, time and details, but no payment gateway is connected.
+  Until `payment_gateway` is set and a handler is defined (`window.HLPay.start(booking)`, see `site.js`), step 4 produces a
+  *booking request* and tells the visitor it has not been sent until they send it by email or WhatsApp.
+- **Forms** (contact, newsletter, booking) open the visitor's email app unless `forms_endpoint` points at a service that accepts a JSON POST.
+- **Insights.** No articles exist yet, so the home section is omitted and `/insights.html` shows an empty state.
+- **Hero photo.** The home hero uses `images/hero/hero.webp` (the sunset port skyline), shown full-viewport in the site blue
+  applied in CSS (`.hero__bg` grayscale + `.hero::after` multiply), so any replacement photo gets the same look.
+  To swap it, overwrite that file and rebuild. The careers band reuses it. If it is missing the build falls back to
+  `site/assets/img/hero.jpg`, then to a drawn placeholder.
+- **Home header.** On the home page the nav sits over the photo (3 links left, 3 right, search). Sectors appears once the page is
+  scrolled, or when you tab into the header. Other pages use the normal navy bar. The desktop header has no Book button on any page; booking is
+  reached from the page buttons and, on phones and tablets, from the menu (the menu keeps its Book a consultation button).
+
+## Motion
+
+Modelled on the feel of winstontaylor.com: calm fades and rises, one expressive moment. Only opacity and translate are animated.
+
+- **Scroll reveals.** Headings, text blocks and cards fade up (1.25rem, 0.55s) as they enter the screen; items in a group follow 90ms apart.
+  Elements are tagged automatically from their class names by `reveal_markup()` in `tools/build.py` (`R_STAGGER`, `R_BLOCK`), so
+  new sections only need an entry in those sets. The booking page is not tagged.
+- **First-visit intro (home).** A blue square with the logo mark expands to fill the screen while the overlay fades, then the hero content rises in.
+  It plays once per browser (`localStorage` key `hl-intro`); open `/?replay-intro` to see it again. To remove it, set `HEAD_JS_HOME = HEAD_JS` in `tools/build.py`.
+- **Page transitions.** Internal links fade the page out (0.25s) and the next page fades in. No library; see the page transitions block in `site.js`.
+- **Hovers.** Nav and footer underlines fade in, buttons switch to the teal accent, capability cards extend a top rule, portraits fade in as they load.
+- **People cards and profile drawer** (modelled on winstontaylor.com's People page). Portrait cards show only the name; on hover or keyboard focus the
+  shade deepens and role, focus area, office and an arrow open up (grid-rows 0fr to 1fr, 0.3s). On touch screens and below 768px the details are always shown.
+  A card opens the profile in a drawer that slides in from the right (0.3s) and slides back out on close, Esc or a click on the dim area; the long bio is
+  behind a "Show more" toggle. The open profile is in the URL (`people.html#frank-uche`), so it can be linked. Cards come from `person_card()` and
+  `bio_text()` in `tools/build.py`; the drawer behaviour is the dialogs section of `site.js`. Winston Taylor's search/filter bar is not replicated.
+- **Accessibility.** With `prefers-reduced-motion`, reveals show instantly and the intro and page fades are skipped. With JavaScript off, everything is simply visible.
+  The CSS is the `motion` block in `site.css`; the behaviour is the `motion` section at the top of `site.js`.
+
+## Colours
+
+The site blue is `--navy` in `site/assets/css/site.css` (`#3f6296`, sampled from the sky in the design's home picture). Everything blue
+(header, page heroes, footer, buttons, headings, booking summary) derives from `--navy`, `--navy-deep` and `--navy-ink` at the top of that file.
+Text that sits on the blue uses the pale blues set in the same file, kept at 4.5:1 contrast or better.
+
+## Content notes
+
+- Practice areas follow the firm profile (18). The mockup's "15 practice areas" was a placeholder; the count is taken from the list.
+- Copy for practice areas other than Banking & finance is a draft written for this build. Have the firm review it before launch.
+- A lead advocate is only shown where a partner's profile names that area. Areas with no named lead omit the "Who leads this practice" block.
+- Associates and administration have first names only; add surnames and titles in `tools/content.py` (`TEAM`, `ADMIN`).

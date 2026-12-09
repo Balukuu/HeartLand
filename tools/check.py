@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Sanity checks for the built site: broken links/assets/anchors, missing alt text, duplicate ids.
+
+    python3 tools/check.py
+"""
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+SITE = Path(__file__).resolve().parent.parent / "site"
+
+
+class P(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links, self.ids, self.imgs_no_alt, self.h1 = [], [], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            self.ids.append(a["id"])
+        if tag == "img" and "alt" not in a:
+            self.imgs_no_alt.append(a.get("src"))
+        if tag == "h1":
+            self.h1 += 1
+        for k in ("href", "src"):
+            if k in a and a[k]:
+                self.links.append((tag, a[k]))
+        if tag == "link" and a.get("href"):
+            pass
+
+
+pages = {p: P() for p in sorted(SITE.rglob("*.html"))}
+for p, parser in pages.items():
+    parser.feed(p.read_text(encoding="utf-8"))
+
+problems = 0
+for p, parser in pages.items():
+    rel = p.relative_to(SITE)
+    dup = {i for i in parser.ids if parser.ids.count(i) > 1}
+    if dup:
+        print(f"{rel}: duplicate ids {sorted(dup)}"); problems += 1
+    if parser.imgs_no_alt:
+        print(f"{rel}: <img> without alt: {parser.imgs_no_alt}"); problems += 1
+    if parser.h1 != 1:
+        print(f"{rel}: expected one <h1>, found {parser.h1}"); problems += 1
+    for tag, href in parser.links:
+        u = urlparse(href)
+        if u.scheme in ("http", "https", "mailto", "tel", "data", "javascript") or href.startswith("#") and len(href) == 1:
+            continue
+        target = p if (not u.path) else (p.parent / unquote(u.path)).resolve()
+        if not target.exists():
+            print(f"{rel}: broken {tag} -> {href}"); problems += 1
+            continue
+        if u.fragment and target.suffix == ".html":
+            tp = pages.get(target)
+            if tp is not None and unquote(u.fragment) not in tp.ids:
+                print(f"{rel}: missing anchor -> {href}"); problems += 1
+
+print(f"\nChecked {len(pages)} pages: {'no problems' if not problems else str(problems) + ' problem(s)'}")
+sys.exit(1 if problems else 0)

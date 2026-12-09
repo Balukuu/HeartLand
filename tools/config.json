@@ -1,0 +1,46 @@
+{
+  "_readme": "Facts about the firm. Anything set to null renders as a visible [placeholder] on the site (or hides the feature that needs it). Edit here, then run: python3 tools/build.py",
+
+  "site_url": "https://www.hladvocates.com",
+  "tagline": "Empowering ambition. Leading change.",
+
+  "email": "info@hladvocates.com",
+  "phone": "+256 393 001 748",
+  "whatsapp": null,
+  "_whatsapp_hint": "International format, digits only, e.g. 256700000000. When set, every WhatsApp button appears; until then they are hidden.",
+
+  "address_lines": ["5th Floor, Afri Courts", "69 Buganda Road, Nakasero", "Kampala, Uganda"],
+  "po_box": "P.O. Box 191756 Kampala",
+  "office_hours": null,
+  "_office_hours_hint": "e.g. \"Mon–Fri, 8:30am–5:00pm\"",
+
+  "consultation_fee": null,
+  "_consultation_fee_hint": "e.g. \"UGX 150,000\"",
+  "consultation_length": null,
+  "_consultation_length_hint": "e.g. \"45 minutes\"",
+  "cancellation_terms": null,
+  "_cancellation_terms_hint": "Short line shown in the booking summary, e.g. \"Free to reschedule up to 24 hours before\".",
+  "fees_note": "We explain how any further work is quoted and billed before you decide to go ahead.",
+
+  "advocates_count": null,
+  "year_founded": null,
+  "regulatory_note": null,
+  "_regulatory_note_hint": "Footer line, e.g. a Uganda Law Society membership statement.",
+
+  "client_portal_url": null,
+  "legal_links": { "privacy": null, "terms": null, "cookies": null },
+
+  "forms_endpoint": null,
+  "_forms_endpoint_hint": "URL that accepts a JSON POST (Formspree, your own API, ...). When null, forms open the visitor's email app with the message filled in.",
+  "payment_gateway": null,
+  "_payment_gateway_hint": "Booking step 4 is wired for a gateway (MTN MoMo / Airtel Money / card) but none is connected. When null, the flow sends a booking REQUEST and says so.",
+
+  "booking": {
+    "days": [1, 2, 3, 4, 5],
+    "start": "09:00",
+    "end": "16:00",
+    "step_minutes": 60,
+    "horizon_days": 21,
+    "lead_hours": 3
+  }
+}
