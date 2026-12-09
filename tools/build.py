@@ -15,7 +15,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -26,6 +26,9 @@ SITE = ROOT / "site"
 CFG = json.loads((Path(__file__).resolve().parent / "config.json").read_text(encoding="utf-8"))
 YEAR = datetime.date.today().year
 NAME = "Heartland Advocates"
+# Path the site is served from: "/" on a custom domain, "/HeartLand/" on a GitHub Pages project site.
+# Only the 404 page needs it (the host serves it for any missing URL, at any depth, so relative links would break there).
+SITE_BASE = urlparse(CFG["site_url"]).path.rstrip("/") + "/"
 UNSET = []  # config keys that rendered as placeholders (reported at the end)
 
 
@@ -268,10 +271,10 @@ INTRO = ('<div class="intro" data-intro aria-hidden="true"><div class="intro__ov
          '<path fill="#fff" d="M66.52 95.95l16.43 30.08L154.92 0h-33.6z"/><path fill="#fff" d="M99 126.03h32.1L116.3 98.4z"/></svg></div></div>')
 
 
-def page(path, title, desc, body, *, active="", home=False, body_class="", head_extra="", chrome=True, noindex=False, reveal=True):
+def page(path, title, desc, body, *, active="", home=False, body_class="", head_extra="", chrome=True, noindex=False, reveal=True, root=None):
     """Wrap a page body. `path` is the output path relative to site/, e.g. 'capabilities/tax.html'."""
     depth = path.count("/")
-    root = "../" * depth
+    root = "../" * depth if root is None else root
     body = body.replace("@@ROOT@@", root)
     if reveal:
         body = reveal_markup(body)
@@ -733,8 +736,8 @@ def build_book():
 
 def build_404():
     body = f"""<main id="main">{inner_hero('Error 404', 'We can’t find that page.', 'The link may be out of date. Try one of these instead.', f'<div class="page-hero__cta"><a class="btn btn--light" href="@@ROOT@@index.html">Back to home</a><a class="link link--light" href="@@ROOT@@capabilities.html">Practice areas</a></div>')}</main>
-{footer('')}"""
-    page("404.html", "Page not found", "Page not found.", body, noindex=True)
+{footer(SITE_BASE)}"""
+    page("404.html", "Page not found", "Page not found.", body, noindex=True, root=SITE_BASE)
 
 
 # ------------------------------------------------------------------ data.js, sitemap, robots

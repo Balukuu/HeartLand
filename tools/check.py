@@ -3,6 +3,7 @@
 
     python3 tools/check.py
 """
+import json
 import re
 import sys
 from html.parser import HTMLParser
@@ -10,6 +11,9 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 SITE = Path(__file__).resolve().parent.parent / "site"
+CFG = json.loads((Path(__file__).resolve().parent / "config.json").read_text(encoding="utf-8"))
+# the path the live site is served from: "/" on a custom domain, "/HeartLand/" on a GitHub Pages project site
+BASE = urlparse(CFG["site_url"]).path.rstrip("/") + "/"
 
 
 class P(HTMLParser):
@@ -50,7 +54,14 @@ for p, parser in pages.items():
         u = urlparse(href)
         if u.scheme in ("http", "https", "mailto", "tel", "data", "javascript") or href.startswith("#") and len(href) == 1:
             continue
-        target = p if (not u.path) else (p.parent / unquote(u.path)).resolve()
+        if u.path.startswith("/"):
+            # root-absolute links (only the 404 page uses them) must sit under the live site's base path
+            if not u.path.startswith(BASE):
+                print(f"{rel}: {tag} -> {href} is outside the site base {BASE}"); problems += 1
+                continue
+            target = (SITE / unquote(u.path)[len(BASE):]).resolve()
+        else:
+            target = p if (not u.path) else (p.parent / unquote(u.path)).resolve()
         if not target.exists():
             print(f"{rel}: broken {tag} -> {href}"); problems += 1
             continue

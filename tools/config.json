@@ -1,7 +1,8 @@
 {
   "_readme": "Facts about the firm. Anything set to null renders as a visible [placeholder] on the site (or hides the feature that needs it). Edit here, then run: python3 tools/build.py",
 
-  "site_url": "https://www.hladvocates.com",
+  "site_url": "https://balukuu.github.io/HeartLand",
+  "_site_url_hint": "Where the site is live. GitHub Pages project site for now; when a custom domain is connected, change this to e.g. https://www.hladvocates.com and rebuild.",
   "tagline": "Empowering ambition. Leading change.",
 
   "email": "info@hladvocates.com",
