@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Builds the Heartland Advocates site into ./site
+"""Builds the Heartland Advocates website into the repository root (GitHub Pages serves the root of main)
 
     python3 tools/build.py
 
-Stdlib only. Reads tools/config.json + tools/content.py, writes static HTML, copies ../images into
-site/images, and writes site/assets/js/data.js (the data the booking flow and search use).
+Stdlib only. Reads tools/config.json + tools/content.py, writes the static HTML pages, sitemap.xml, robots.txt
+and assets/js/data.js (the data the booking flow and search use). images/ is published as it is.
 Hand-written files (assets/css/site.css, assets/js/site.js, assets/img/*) are never overwritten.
 """
 import datetime
 import html
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 from urllib.parse import quote, urlparse
@@ -22,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import content as C  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = ROOT / "site"
+SITE = ROOT        # the website lives at the repo root, so GitHub Pages (Deploy from a branch: main / root) can serve it
 CFG = json.loads((Path(__file__).resolve().parent / "config.json").read_text(encoding="utf-8"))
 YEAR = datetime.date.today().year
 NAME = "Heartland Advocates"
@@ -272,7 +271,7 @@ INTRO = ('<div class="intro" data-intro aria-hidden="true"><div class="intro__ov
 
 
 def page(path, title, desc, body, *, active="", home=False, body_class="", head_extra="", chrome=True, noindex=False, reveal=True, root=None):
-    """Wrap a page body. `path` is the output path relative to site/, e.g. 'capabilities/tax.html'."""
+    """Wrap a page body. `path` is the output path relative to the repo root, e.g. 'capabilities/tax.html'."""
     depth = path.count("/")
     root = "../" * depth if root is None else root
     body = body.replace("@@ROOT@@", root)
@@ -346,7 +345,7 @@ def inner_hero(eyebrow, h1, lede="", cta=""):
 # ------------------------------------------------------------------ pages
 def build_home():
     root = ""
-    # hero photo: images/hero/hero.webp (copied to site/images), else assets/img/hero.jpg, else the drawn placeholder
+    # hero photo: images/hero/hero.webp (published as it is), else assets/img/hero.jpg, else the drawn placeholder
     hero = next((p for p, f in (("images/hero/hero.webp", ROOT / "images/hero/hero.webp"),
                                 ("assets/img/hero.jpg", SITE / "assets/img/hero.jpg")) if f.exists()),
                 "assets/img/hero-placeholder.svg")
@@ -773,14 +772,9 @@ def main():
         build_practice(a)
     build_people(); build_sectors(); build_insights(); build_about(); build_contact(); build_careers(); build_book(); build_404()
     write_data()
-    # photos: single source of truth is ../images
-    src = ROOT / "images"
-    if src.exists():
-        shutil.rmtree(SITE / "images", ignore_errors=True)
-        shutil.copytree(src, SITE / "images")
-    pages = [str(p.relative_to(SITE)) for p in SITE.rglob("*.html")]
+    pages = [str(p.relative_to(SITE)) for p in sorted(list(SITE.glob("*.html")) + list((SITE / "capabilities").glob("*.html")))]
     write_seo(pages)
-    print(f"Built {len(pages)} pages into {SITE.relative_to(ROOT)}/")
+    print(f"Built {len(pages)} pages into the repository root")
     if UNSET:
         print("Still showing [placeholders] for:", ", ".join(UNSET), "(edit tools/config.json)")
 

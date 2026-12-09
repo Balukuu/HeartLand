@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-SITE = Path(__file__).resolve().parent.parent / "site"
+SITE = Path(__file__).resolve().parent.parent      # the website is the repo root
 CFG = json.loads((Path(__file__).resolve().parent / "config.json").read_text(encoding="utf-8"))
 # the path the live site is served from: "/" on a custom domain, "/HeartLand/" on a GitHub Pages project site
 BASE = urlparse(CFG["site_url"]).path.rstrip("/") + "/"
@@ -36,7 +36,7 @@ class P(HTMLParser):
             pass
 
 
-pages = {p: P() for p in sorted(SITE.rglob("*.html"))}
+pages = {p: P() for p in sorted(list(SITE.glob("*.html")) + list((SITE / "capabilities").glob("*.html")))}
 for p, parser in pages.items():
     parser.feed(p.read_text(encoding="utf-8"))
 

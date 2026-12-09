@@ -1,0 +1,23 @@
+# Checks the website exactly as it is committed (the files GitHub Pages serves):
+# every link, image, anchor and page title. It does not publish anything.
+# Publishing is GitHub Pages' own "Deploy from a branch" (Settings -> Pages: main / root).
+name: Check website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check links, images, anchors and headings
+        run: python3 tools/check.py

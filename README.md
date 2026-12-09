@@ -4,31 +4,32 @@ Static site built from the *Website Redesign* PDF (layout) and the *Firm Profile
 No frameworks and no build tooling beyond Python 3 (standard library only).
 
 ```
-images/            team photos (WebP). The build copies these into site/images
-site/              the finished website (GitHub Pages publishes this folder; any static host works)
-  assets/css/site.css   all styles (hand-written)
-  assets/js/site.js     behaviour: menu, search, bios, forms, booking wizard (hand-written)
-  assets/js/data.js     generated: data for the booking flow and search
-  assets/img/           logo mark, wordmark, favicon, hero placeholder
+index.html, about.html, ...   the finished website: generated pages at the repo root (GitHub Pages serves the root of main)
+capabilities/                 the 18 practice-area pages (generated)
+assets/css/site.css           all styles (hand-written)
+assets/js/site.js             behaviour: menu, search, bios, forms, booking wizard (hand-written)
+assets/js/data.js             generated: data for the booking flow and search
+assets/img/                   logo mark, wordmark, favicon, hero placeholder
+images/                       team photos and hero (WebP), published as they are
 tools/
   config.json      firm facts and switches (see below)
   content.py       practice areas, people, sectors, values
   build.py         generates every HTML page + sitemap + data.js
   check.py         link / anchor / alt-text / duplicate-id checker
-.github/workflows/pages.yml   publishes site/ to GitHub Pages on every push to main
+.nojekyll                     tells GitHub Pages to serve the files as they are (no Jekyll)
+.github/workflows/check.yml   runs check.py on every push (it checks; it does not publish)
 ```
 
 ## Publishing on GitHub Pages
 
-The repo is set up to publish itself; nothing to build or upload by hand.
+The website is the repository root, so GitHub Pages' plain branch deploy serves it; there is no build step on GitHub.
 
-1. Push the repo to GitHub (`origin` is `Balukuu/HeartLand`).
-2. **One time:** repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to `main` (or run **Actions → Publish website → Run workflow**). The workflow in `.github/workflows/pages.yml` rebuilds the site,
-   runs `tools/check.py` (a broken link stops the publish) and deploys `site/`.
-4. The site is live at **https://balukuu.github.io/HeartLand/**
+1. Push to `main`.
+2. **One time:** repository **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch **main**, folder **/ (root)**.
+3. The site is live at **https://balukuu.github.io/HeartLand/** a minute or two after each push.
 
-If the first run happened before step 2 it will have failed at the "configure-pages" step; switch Pages on and use **Re-run jobs**.
+Day to day: edit `tools/config.json` / `tools/content.py` (or the hand-written CSS/JS), run `python3 tools/build.py`, then commit **the regenerated
+pages together with your edit**. GitHub publishes exactly what is committed, so forgetting to rebuild means the live site misses the change.
 
 Notes
 - Every internal link is relative, so the site works under the `/HeartLand/` path. The one exception is `404.html`, which GitHub serves for any missing
@@ -36,17 +37,18 @@ Notes
 - `site_url` in `tools/config.json` feeds canonical links, social-share tags, `sitemap.xml` and `robots.txt`. It is set to the Pages address.
   **When the firm's own domain is connected** (Settings → Pages → Custom domain), set `site_url` to it (for example `https://www.hladvocates.com`),
   rebuild, and commit. `check.py` and the 404 page follow the base path automatically.
-- The workflow needs Python 3.12+ (it pins 3.13). Only the standard library is used, so there is nothing to install.
+- Everything in the repo is public once Pages is on, including `tools/` (it holds the same firm facts the site already shows).
+- The build needs Python 3.12+; only the standard library is used, so there is nothing to install.
 
 ## Everyday use
 
 ```bash
-python3 tools/build.py          # regenerate site/ after editing config.json or content.py
+python3 tools/build.py          # regenerate the pages after editing config.json or content.py
 python3 tools/check.py          # verify every link, asset and anchor
-python3 -m http.server 8000 -d site   # preview at http://localhost:8000
+python3 -m http.server 8000 --bind 127.0.0.1   # preview at http://localhost:8000
 ```
 
-Edit `site/assets/css/site.css` and `site/assets/js/site.js` directly; the build never overwrites them.
+Edit `assets/css/site.css` and `assets/js/site.js` directly; the build never overwrites them.
 Rebuilding does overwrite every `.html` file, so make wording changes in `tools/content.py` or `tools/build.py`.
 
 ## What still needs real information
@@ -74,7 +76,7 @@ Everything below renders as a dashed `[placeholder]` (or hides the feature) unti
 - **Hero photo.** The home hero uses `images/hero/hero.webp` (the sunset port skyline), shown full-viewport in the site blue
   applied in CSS (`.hero__bg` grayscale + `.hero::after` multiply), so any replacement photo gets the same look.
   To swap it, overwrite that file and rebuild. The careers band reuses it. If it is missing the build falls back to
-  `site/assets/img/hero.jpg`, then to a drawn placeholder.
+  `assets/img/hero.jpg`, then to a drawn placeholder.
 - **Home header.** On the home page the nav sits over the photo (3 links left, 3 right, search). Sectors appears once the page is
   scrolled, or when you tab into the header. Other pages use the normal navy bar. The desktop header has no Book button on any page; booking is
   reached from the page buttons and, on phones and tablets, from the menu (the menu keeps its Book a consultation button).
@@ -100,7 +102,7 @@ Modelled on the feel of winstontaylor.com: calm fades and rises, one expressive 
 
 ## Colours
 
-The site blue is `--navy` in `site/assets/css/site.css` (`#3f6296`, sampled from the sky in the design's home picture). Everything blue
+The site blue is `--navy` in `assets/css/site.css` (`#3f6296`, sampled from the sky in the design's home picture). Everything blue
 (header, page heroes, footer, buttons, headings, booking summary) derives from `--navy`, `--navy-deep` and `--navy-ink` at the top of that file.
 Text that sits on the blue uses the pale blues set in the same file, kept at 4.5:1 contrast or better.
 
