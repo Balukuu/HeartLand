@@ -168,6 +168,9 @@ def overlays(root):
 </dialog>"""
 
 
+CREDIT = 'Developed by <a href="https://blactec.ug">Blactec</a>'
+
+
 def footer(root):
     legal = [(lbl, CFG["legal_links"].get(k)) for k, lbl in (("privacy", "Privacy"), ("terms", "Terms"), ("cookies", "Cookies"))]
     legal_html = "".join(f'<a href="{esc(u)}">{l}</a>' for l, u in legal if u)
@@ -192,7 +195,8 @@ def footer(root):
     </div>
     <div class="footer__bottom"><span>© {YEAR} {NAME}. All rights reserved.</span>
       <span>{esc(CFG['regulatory_note']) if CFG.get('regulatory_note') else ''}</span>
-      <span class="footer__legal">{legal_html}</span></div>
+      <span class="footer__legal">{legal_html}</span>
+      <span>{CREDIT}</span></div>
   </div>
 </footer>"""
 
@@ -203,7 +207,7 @@ def mini_foot():
     if wa:
         bits.append(f'<a href="{wa}">WhatsApp</a>')
     bits.append(f'<a href="mailto:{esc(CFG["email"])}">{esc(CFG["email"])}</a>')
-    return f"""<div class="mini-foot"><div class="wrap mini-foot__in"><span>© {YEAR} {NAME} · Nakasero, Kampala</span><span>{' · '.join(bits)}</span></div></div>"""
+    return f"""<div class="mini-foot"><div class="wrap mini-foot__in"><span>© {YEAR} {NAME} · Nakasero, Kampala</span><span>{' · '.join(bits)}</span><span>{CREDIT}</span></div></div>"""
 
 
 # ------------------------------------------------------------------ motion markup
@@ -531,7 +535,7 @@ def build_people():
     partners = group("Partners", f"{len(C.PARTNERS)} partners", [card(p, True) for p in C.PARTNERS])
     assoc = group("Associates", "", [card(p, False) for p in C.TEAM])
     admin_items = [card(p, bool(p.get("bio"))) for p in C.ADMIN]
-    admin = group("Administration & practice management", "", admin_items)
+    admin = group("Administration", "", admin_items)
 
     dialogs = ""
     for p in C.PARTNERS + [x for x in C.ADMIN if x.get("bio")]:

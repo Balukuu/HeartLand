@@ -111,4 +111,4 @@ Text that sits on the blue uses the pale blues set in the same file, kept at 4.5
 - Practice areas follow the firm profile (18). The mockup's "15 practice areas" was a placeholder; the count is taken from the list.
 - Copy for practice areas other than Banking & finance is a draft written for this build. Have the firm review it before launch.
 - A lead advocate is only shown where a partner's profile names that area. Areas with no named lead omit the "Who leads this practice" block.
-- Associates and administration have first names only; add surnames and titles in `tools/content.py` (`TEAM`, `ADMIN`).
+- Names of the associates and administration staff are as printed on their staff ID cards; edit names and titles in `tools/content.py` (`TEAM`, `ADMIN`).

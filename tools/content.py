@@ -222,20 +222,15 @@ PARTNERS = [
 # order of the five portraits on the home page matches the redesign mockup
 PEOPLE_HOME = ["abraham-mumbere", "martha-uwizeye", "daniel-muwanguzi", "frank-uche", "david-israel-kisaakye"]
 
-TEAM = [  # associates and administration: only first names and the folder they were filed under are known
-    dict(slug="calvin", name="Calvin", role="Associate"),
-    dict(slug="lynette", name="Lynette", role="Associate"),
-    dict(slug="mary", name="Mary", role="Associate"),
-    dict(slug="raymond", name="Raymond", role="Associate"),
+TEAM = [  # associates: names as printed on the staff ID cards; the site calls them Associates (the firm's choice)
+    dict(slug="calvin", name="Kahigi Calvin", role="Associate"),
+    dict(slug="lynette", name="Ainembabazi Lynette", role="Associate"),
+    dict(slug="mary", name="Mbambu Mary", role="Associate"),
+    dict(slug="raymond", name="Raymond Mugabi Mutsinzi", role="Associate"),
 ]
 ADMIN = [
-    dict(slug="natasha", name="Natasha", role="Administration"),
-    dict(slug="loyce", name="Loyce", role="Administration"),
-    dict(slug="hilda-nangobi", name="Hilda Nangobi", role="Practice Manager", photo=False,
-         phone="+256 393 001 748", email="nangobi@hladvocates.com",
-         bio=["Hilda is a finance and administration professional with over seven years' experience in financial management, accounting, audits, and operations. She holds an MBA and a Bachelor of Science in Accounting and Finance from Kyambogo University, and is currently pursuing CPA certification.",
-              "She has a strong background in financial management, audits, compliance and operations, including work with USAID-funded projects.",
-              "Hilda is passionate about fostering accountability and building strong teams as a strategic tool for growth."]),
+    dict(slug="natasha", name="Atukunda Betty Natasha", role="Administration"),
+    dict(slug="loyce", name="Akello Loyce Zoe", role="Administration"),
 ]
 
 # ------------------------------------------------------------------ sectors
