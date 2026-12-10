@@ -619,7 +619,7 @@ dialog.bio.is-closing::backdrop { animation: fade-out .3s ease-out forwards; }
   .step__n { margin: 3px 0 0; } .step h3, .step p { grid-column: 2; } .step h3 { font-size: 1.125rem; margin-bottom: 4px; }
   .how__cta .btn { width: 100%; }
   .sectors { grid-template-columns: 1fr; }
-  .people-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 74%; grid-template-columns: none; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 14px; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); scrollbar-width: thin; }
+  .people-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 74%; grid-template-columns: none; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding-bottom: 14px; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); scrollbar-width: thin; }
   .people-grid .person { scroll-snap-align: start; }
   .people-grid--page { display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr 1fr; overflow: visible; margin-right: 0; padding-right: 0; gap: 28px 14px; }
   .people-grid--page .person h3 { font-size: 1rem; }
@@ -638,7 +638,8 @@ dialog.bio.is-closing::backdrop { animation: fade-out .3s ease-out forwards; }
   .people-intro, .cols-2, .contact-grid, .statement { grid-template-columns: 1fr; }
   .values { grid-template-columns: 1fr; }
   dialog.bio { width: 100%; }
-  .bio__in { grid-template-columns: 1fr; overflow: auto; }
+  /* rows keep their natural height: a stretched photo row would widen its 4:3 box past the screen */
+  .bio__in { grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; }
   .bio__photo { aspect-ratio: 4 / 3; } .bio__body { overflow: visible; }
   .tiles { grid-template-columns: 1fr; }
   .seg { grid-template-columns: 1fr; }

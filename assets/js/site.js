@@ -28,7 +28,8 @@
   const root = document.documentElement;
 
   /* ---- scroll reveals: blocks rise and fade in as they enter the viewport; siblings in a group follow 90ms apart,
-          text blocks within a section 70ms apart */
+          text blocks within a section 70ms apart. The People page grids wrap onto several rows (two per row on phones),
+          so their cards are watched one by one: each row animates when you reach it, not while it is still off screen. */
   (() => {
     const targets = $$('[data-reveal], [data-reveal-stagger]');
     if (!targets.length) return;
@@ -48,11 +49,18 @@
       }
     };
     if (reduceMotion || !('IntersectionObserver' in window)) { targets.forEach(el => reveal(el, true)); return; }
-    const io = new IntersectionObserver((entries) => entries.forEach(e => {
-      if (e.isIntersecting) { reveal(e.target, false); io.unobserve(e.target); }
-      else if (e.boundingClientRect.bottom < 0) { reveal(e.target, true); io.unobserve(e.target); } /* already scrolled past (e.g. #anchor jump) */
-    }), { rootMargin: '0px 0px -6% 0px', threshold: 0 });
-    targets.forEach(el => io.observe(el));
+    const BY_CARD = '.people-grid--page';
+    const io = new IntersectionObserver((entries) => {
+      let together = 0;                                   /* cards arriving at the same moment follow each other */
+      entries.forEach(e => {
+        const past = !e.isIntersecting && e.boundingClientRect.bottom < 0;   /* already scrolled past (e.g. #anchor jump) */
+        if (!e.isIntersecting && !past) return;
+        if (e.target.parentElement.matches(BY_CARD)) show(e.target, past ? 0 : together++ * STEP_ITEM);
+        else reveal(e.target, past);
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
+    targets.flatMap(el => el.matches(BY_CARD) ? Array.from(el.children) : [el]).forEach(el => io.observe(el));
   })();
 
   /* ---- images fade in once loaded (portraits) */
