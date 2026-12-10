@@ -9,6 +9,7 @@ and assets/js/data.js (the data the booking flow and search use). images/ is pub
 Hand-written files (assets/css/site.css, assets/js/site.js, assets/img/*) are never overwritten.
 """
 import datetime
+import hashlib
 import html
 import json
 import re
@@ -24,6 +25,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT        # the website lives at the repo root, so GitHub Pages (Deploy from a branch: main / root) can serve it
 CFG = json.loads((Path(__file__).resolve().parent / "config.json").read_text(encoding="utf-8"))
 YEAR = datetime.date.today().year
+
+
+def versioned(path):
+    """Adds a content hash to an asset link, so browsers fetch the new file as soon as it changes."""
+    return f"{path}?v={hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:8]}"
 NAME = "Heartland Advocates"
 # Path the site is served from: "/" on a custom domain, "/HeartLand/" on a GitHub Pages project site.
 # Only the 404 page needs it (the host serves it for any missing URL, at any depth, so relative links would break there).
@@ -301,7 +307,7 @@ def page(path, title, desc, body, *, active="", home=False, body_class="", head_
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{root}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 {HEAD_JS_HOME if home else HEAD_JS}
-<link rel="stylesheet" href="{root}assets/css/site.css">
+<link rel="stylesheet" href="{root}{versioned('assets/css/site.css')}">
 {head_extra}
 </head>
 <body class="{'is-home ' if home else ''}{body_class}">
@@ -311,7 +317,7 @@ def page(path, title, desc, body, *, active="", home=False, body_class="", head_
 {body}
 {overlays(root) if chrome else ''}
 <script src="{root}assets/js/data.js"></script>
-<script src="{root}assets/js/site.js" defer></script>
+<script src="{root}{versioned('assets/js/site.js')}" defer></script>
 </body>
 </html>
 """

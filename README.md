@@ -49,6 +49,7 @@ python3 -m http.server 8000 --bind 127.0.0.1   # preview at http://localhost:800
 ```
 
 Edit `assets/css/site.css` and `assets/js/site.js` directly; the build never overwrites them.
+Run the build afterwards too: it stamps each page with the file's version, so browsers don't keep showing the old copy.
 Rebuilding does overwrite every `.html` file, so make wording changes in `tools/content.py` or `tools/build.py`.
 
 ## What still needs real information
