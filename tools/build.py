@@ -136,8 +136,24 @@ def person_card(p, mode, with_id=False):
             f'<p>{esc(p["role"])}</p>{focus}<p>Kampala</p>{go}</div></div></div></article>')
 
 
+def person_circle(p, mode, with_id=False):
+    """People-page card (the firm's chosen layout, 2026-12-14): round portrait, name, then ROLE | focus underneath.
+    mode: 'open' (name button opens the bio drawer), 'static' (no profile yet). Same hooks as person_card."""
+    if p.get("photo", True):
+        photo = f'<div class="pcard__photo">{img_card(p["slug"], "Portrait of " + p["name"])}</div>'
+    else:
+        initials = "".join(w[0] for w in p["name"].split()[:2])
+        photo = f'<div class="pcard__photo"><div class="person__mono" aria-hidden="true">{initials}</div></div>'
+    name = esc(p["name"])
+    title = f'<button type="button" data-open-bio="{p["slug"]}">{name}</button>' if mode == "open" else name
+    role = f'<b>{esc(p["role"])}</b>' + (f' <span aria-hidden="true">|</span> {esc(p["focus"])}' if p.get("focus") else "")
+    ident = f' id="{p["slug"]}"' if with_id else ""
+    cls = "pcard" + (" pcard--static" if mode == "static" else "")
+    return f'<article class="{cls}"{ident}>{photo}<h3 class="pcard__name">{title}</h3><p class="pcard__role">{role}</p></article>'
+
+
 # ------------------------------------------------------------------ shell
-NAV_LEFT = [("capabilities", "Capabilities", "capabilities.html"), ("people", "People", "people.html"),
+NAV_LEFT =[("capabilities", "Capabilities", "capabilities.html"), ("people", "People", "people.html"),
             ("insights", "Insights", "insights.html"), ("sectors", "Sectors", "sectors.html")]
 NAV_RIGHT = [("about", "About", "about.html"), ("contact", "Contact", "contact.html"), ("careers", "Careers", "careers.html")]
 
@@ -537,7 +553,7 @@ def build_people():
     root = ""
 
     def card(p, opener):
-        return person_card(p, "open" if opener else "static", with_id=True)
+        return person_circle(p, "open" if opener else "static", with_id=True)
 
     def group(title, note, items):
         return f'<section class="people-group"><div class="people-group__head"><h2>{title}</h2><span>{note}</span></div><div class="people-grid people-grid--page">{"".join(items)}</div></section>'
