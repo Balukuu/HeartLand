@@ -309,7 +309,7 @@ def page(path, title, desc, body, *, active="", home=False, body_class="", head_
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(full_title)}"><meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{esc(og_img)}"><meta name="twitter:image:alt" content="{esc(og_alt)}">
-<link rel="preload" href="{root}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 {HEAD_JS_HOME if home else HEAD_JS}
 <link rel="stylesheet" href="{root}{versioned('assets/css/site.css')}">
 {head_extra}
