@@ -13,7 +13,7 @@ CLUSTERS = [
          blurb="Company formation, governance, contracts and transactions for businesses of every size."),
     dict(slug="banking-finance", name="Banking, finance & fintech",
          blurb="Lending, securities, payments and licensing for lenders, borrowers and fintechs."),
-    dict(slug="dispute-settlement", name="Dispute settlement",
+    dict(slug="dispute-resolution", name="Dispute resolution",
          blurb="Litigation and arbitration that protects your rights at every stage."),
     dict(slug="people-private-clients", name="People & private clients",
          blurb="Employment, immigration, family and estates, handled with care."),
@@ -22,7 +22,7 @@ CLUSTERS = [
 CLUSTER_LINK = {
     "corporate-commercial": "corporate-commercial",
     "banking-finance": "banking-finance",
-    "dispute-settlement": "civil-litigation",
+    "dispute-resolution": "civil-litigation",
     "people-private-clients": "employment",
 }
 
@@ -107,7 +107,7 @@ AREAS = [
        lead="martha-uwizeye", short="Lending, securities, payments and fintech licensing.",
        kw="bank loan lending security payments fintech mobile money"),
 
-    _a("civil-litigation", "Civil litigation", "dispute-settlement",
+    _a("civil-litigation", "Civil litigation", "dispute-resolution",
        "Representation in the courts when a dispute cannot be settled any other way.",
        "When a dispute has to be decided by a court, we represent clients with a clear strategy and close attention to cost and time. Our approach is to resolve disputes as early as sensibly possible, and to be ready to proceed if that is not achievable.",
        [("Commercial disputes", "Disagreements between businesses and with counterparties."),
@@ -115,7 +115,7 @@ AREAS = [
         ("Debt recovery", "Recovering money that is owed."),
         ("Court applications", "Urgent and interlocutory applications, and appeals.")],
        lead="abraham-mumbere", kw="court lawsuit dispute sue"),
-    _a("alternative-dispute-resolution", "Alternative dispute resolution", "dispute-settlement",
+    _a("alternative-dispute-resolution", "Alternative dispute resolution", "dispute-resolution",
        "Mediation and negotiated outcomes that resolve disputes quickly and keep relationships intact.",
        "Many disputes are better settled than fought. We help parties reach timely, amicable outcomes through mediation, negotiation and arbitration, before disagreement turns into commercial damage.",
        [("Mediation", "A structured process to reach an agreed outcome."),
@@ -123,7 +123,7 @@ AREAS = [
         ("Arbitration", "Acting in arbitral proceedings."),
         ("Settlement agreements", "Recording an agreed outcome so that it holds.")],
        lead="david-israel-kisaakye", short="Mediation, negotiation and arbitration.", kw="ADR mediation arbitration"),
-    _a("personal-injury", "Personal injury", "dispute-settlement",
+    _a("personal-injury", "Personal injury", "dispute-resolution",
        "Support for people who have been injured through someone else's negligence.",
        "If you have been injured because of someone else's fault, we can help you understand your options and pursue the compensation you may be entitled to. We handle these matters with sensitivity as well as rigour.",
        [("Accident claims", "Claims arising from road and other accidents."),
@@ -225,12 +225,12 @@ PEOPLE_HOME = ["abraham-mumbere", "martha-uwizeye", "daniel-muwanguzi", "frank-u
 TEAM = [  # associates: names as printed on the staff ID cards; the site calls them Associates (the firm's choice)
     dict(slug="calvin", name="Kahigi Calvin", role="Associate"),
     dict(slug="lynette", name="Ainembabazi Lynette", role="Associate"),
-    dict(slug="mary", name="Mbambu Mary", role="Associate"),
-    dict(slug="raymond", name="Raymond Mugabi Mutsinzi", role="Associate"),
 ]
-ADMIN = [
-    dict(slug="natasha", name="Atukunda Betty Natasha", role="Administration"),
-    dict(slug="loyce", name="Akello Loyce Zoe", role="Administration"),
+SUPPORT = [  # "Support staff" group on the People page; order and titles set by the Managing Partner (2026-12-14)
+    dict(slug="natasha", name="Atukunda Betty Natasha", role="Practice Manager"),
+    dict(slug="mary", name="Mbambu Mary", role="Clerk"),
+    dict(slug="raymond", name="Raymond Mugabi Mutsinzi", role="Real Estate Management Assistant"),
+    dict(slug="loyce", name="Akello Loyce Zoe", role="Office Assistant"),
 ]
 
 # ------------------------------------------------------------------ sectors

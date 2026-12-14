@@ -458,7 +458,7 @@ def build_capabilities_index():
 {cta_band('Not sure which area fits? Tell us and we will route you.', '')}
 </main>
 {newsletter('')}{footer('')}"""
-    page("capabilities.html", "Capabilities", f"{N_AREAS} practice areas across corporate, banking and finance, dispute settlement and private-client work at Heartland Advocates.", body, active="capabilities")
+    page("capabilities.html", "Capabilities", f"{N_AREAS} practice areas across corporate, banking and finance, dispute resolution and private-client work at Heartland Advocates.", body, active="capabilities")
     SEARCH.append(dict(t="Capabilities", u="capabilities.html", k="practice areas services", ty="Page"))
 
 
@@ -544,11 +544,11 @@ def build_people():
 
     partners = group("Partners", f"{len(C.PARTNERS)} partners", [card(p, True) for p in C.PARTNERS])
     assoc = group("Associates", "", [card(p, False) for p in C.TEAM])
-    admin_items = [card(p, bool(p.get("bio"))) for p in C.ADMIN]
-    admin = group("Administration", "", admin_items)
+    support_items = [card(p, bool(p.get("bio"))) for p in C.SUPPORT]
+    support = group("Support staff", "", support_items)
 
     dialogs = ""
-    for p in C.PARTNERS + [x for x in C.ADMIN if x.get("bio")]:
+    for p in C.PARTNERS + [x for x in C.SUPPORT if x.get("bio")]:
         has_photo = p.get("photo", True)
         photo = f'<div class="bio__photo"><img src="@@ROOT@@images/team/full/{p["slug"]}.webp" alt="Portrait of {esc(p["name"])}" loading="lazy" decoding="async"></div>' if has_photo else \
             '<div class="bio__photo"><div class="person__mono" style="aspect-ratio:3/4;font-size:5rem">' + "".join(w[0] for w in p["name"].split()[:2]) + "</div></div>"
@@ -572,7 +572,7 @@ def build_people():
     <p style="margin-top:20px;color:var(--muted)">We partner with our clients to unlock opportunities, manage risk, and navigate change with clarity and confidence.</p>
     <a class="link" href="about.html" style="margin-top:12px">About the firm {AR}</a></div>
     <img src="images/group/team-group.webp" alt="The Heartland Advocates team seated and standing in the Nakasero office" width="2400" height="1600"></div>
-  {partners}{assoc}{admin}
+  {partners}{assoc}{support}
 </div></section>
 {cta_band('Ready to speak to an advocate?', root)}
 </main>
