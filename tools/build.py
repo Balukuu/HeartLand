@@ -632,7 +632,7 @@ def build_about():
 
 def build_contact():
     wa = wa_url()
-    rows = f"""<div><dt>Office</dt><dd>{'<br>'.join(esc(l) for l in CFG['address_lines'])}<br><span style="font-weight:400;color:var(--muted);font-size:.9375rem">{esc(CFG['po_box'])}</span><br>
+    rows = f"""<div><dt>Office</dt><dd>{'<br>'.join(esc(l) for l in CFG['address_lines'])}<br><span style="font-weight:300;color:var(--muted);font-size:.9375rem">{esc(CFG['po_box'])}</span><br>
       <a href="{MAPS_URL}" rel="noopener" class="u" style="font-size:.9375rem">Get directions</a></dd></div>
     <div><dt>Phone</dt><dd><a href="{tel_href()}">{esc(CFG['phone'])}</a></dd></div>
     {f'<div><dt>WhatsApp</dt><dd><a href="{wa}">Message us</a></dd></div>' if wa else ''}
