@@ -191,7 +191,7 @@ AREA_BY_SLUG = {a["slug"]: a for a in AREAS}
 PARTNERS = [
     dict(slug="abraham-mumbere", name="Abraham Mumbere", role="Managing Partner",
          focus="Dispute resolution, tax & elder law",
-         phone="+256 756 838 371", email=None,
+         phone="+256 756 838 371", email="mumbere@hladvocates.com",   # as printed on the Elder Law article (Oct 2026)
          bio=["Abraham is a Corporate Finance and Dispute Resolution Partner at Heartland Advocates. Abraham has developed a reputation for his ability to manage and ease multi-faceted disputes with particular focus on corporate and finance conflicts.",
               "He is characterised by his preference for resolving conflicts as quickly as possible before they result in commercial damage to our clients. His practice is commercially driven, alongside a humanitarian desire to practise elderly law, which has inspired him to venture into Estate Planning, Elder Abuse and Neglect as well as Healthcare Planning.",
               "Abraham is an Advocate of the High Court of Uganda and a member of the Uganda Law Society and East African Law Society."]),
@@ -235,6 +235,21 @@ SUPPORT = [  # "Support staff" group on the People page; order and titles set by
     dict(slug="mary", name="Mbambu Mary", role="Clerk"),
     dict(slug="raymond", name="Raymond Mugabi Mutsinzi", role="Real Estate Management Assistant"),
     dict(slug="loyce", name="Akello Loyce Zoe", role="Office Assistant"),
+]
+
+# ------------------------------------------------------------------ insights (articles listed on insights.html)
+# Each article is a PDF the firm published (copied unchanged into articles/) with a cover thumbnail in images/insights/.
+# Add a new one by dropping its PDF + cover in those folders and adding an entry here; the list is sorted newest first by `iso`.
+ARTICLES = [
+    dict(slug="elder-law-a-practice-area-critical-now-and-in-future",
+         title="Elder Law: A Practice Area Critical Now and in Future",
+         kind="Article", date="October 2026", iso="2026-10",
+         author="abraham-mumbere", area="elderly-law",
+         summary="Uganda’s population aged 60 and above is about two and a half million and is expected to pass six million "
+                 "within twenty years. This article argues that elder law, from estate planning and elder care to abuse, "
+                 "neglect and financial exploitation, is ready to become a specialist practice in its own right.",
+         pdf="articles/elder-law-a-practice-area-critical-now-and-in-future.pdf", pages=7,
+         cover="images/insights/elder-law-cover.webp", cover_size=(480, 680)),
 ]
 
 # ------------------------------------------------------------------ sectors

@@ -325,6 +325,22 @@ dialog::backdrop { background: rgba(6, 36, 70, .62); backdrop-filter: blur(2px);
 .insight h3 { font-size: 1.375rem; letter-spacing: -.015em; line-height: 1.12; margin-bottom: 10px; }
 .insight h3 a { text-decoration: none; }
 .insight p { font-size: .875rem; color: var(--muted); margin: 0; }
+/* the article list on the Insights page: cover on the left, text on the right, one row per article */
+.post-list { border-top: 1.5px solid var(--steel); }
+.post { display: grid; grid-template-columns: clamp(120px, 16vw, 190px) minmax(0, 1fr); gap: clamp(20px, 3.5vw, 48px); padding: 32px 0 40px; border-bottom: 1px solid var(--rule-soft); }
+.post__cover { display: block; aspect-ratio: 480 / 680; overflow: hidden; background: var(--tile); box-shadow: 0 1px 2px rgba(6, 36, 70, .12), 0 14px 30px -16px rgba(6, 36, 70, .4); }
+.post__cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.post__body { align-self: center; max-width: 44rem; }
+.post__title { font-size: clamp(1.5rem, 2.6vw, 2.25rem); letter-spacing: -.02em; line-height: 1.1; margin-bottom: 14px; }
+.post__title a { text-decoration: none; }
+.post__summary { color: var(--text); margin: 0 0 14px; }
+.post__by { font-size: .875rem; color: var(--muted); margin: 0 0 18px; }
+.post__by a { color: var(--navy); font-weight: 400; text-underline-offset: 3px; }
+.post__file { margin-left: 14px; font-size: .75rem; color: var(--muted); }
+@media (hover: hover) {
+  .post__cover:hover img { transform: scale(1.04); }
+  .post__title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+}
 
 /* careers band */
 .careers { position: relative; isolation: isolate; background: var(--grad); color: #fff; padding-block: clamp(56px, 7vw, 92px); overflow: hidden; }
@@ -678,6 +694,11 @@ dialog.bio.is-closing::backdrop { animation: fade-out .3s ease-out forwards; }
   .pcard__role { font-size: .625rem; letter-spacing: .06em; }
   .where { grid-template-columns: 1fr; }
   .insights { grid-template-columns: 1fr; }
+  .post { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; padding: 24px 0 32px; }
+  .post__body { align-self: start; }
+  .post__title { font-size: 1.25rem; margin-bottom: 10px; }
+  .post__summary { font-size: .9375rem; }
+  .post__file { display: block; margin: 8px 0 0; }
   .careers__inner, .cta-band__in { flex-direction: column; align-items: stretch; }
   .careers .btn, .cta-band .btn { width: 100%; }
   .news__inner { grid-template-columns: 1fr; }

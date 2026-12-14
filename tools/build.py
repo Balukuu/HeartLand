@@ -240,7 +240,7 @@ def mini_foot():
 _VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 _TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s[^<>]*?)?)(/?)>")
 R_STAGGER = {"cap-grid", "steps", "people-grid", "sector-list", "sector-rows", "area-list", "where",
-             "insights", "values", "cta-band__in", "careers__inner", "news__inner", "contact-list"}
+             "insights", "post-list", "values", "cta-band__in", "careers__inner", "news__inner", "contact-list"}
 R_BLOCK = {"eyebrow", "lede", "page-hero__cta", "how__cta", "lead-card", "faq", "talk", "other", "facts", "statement",
            "prose", "people-intro", "form-grid", "help", "cluster__head", "people-group__head"}
 R_SKIP = {"hero", "subnav"}       # subtrees that are never tagged
@@ -613,10 +613,34 @@ def build_sectors():
 
 
 def build_insights():
+    posts = ""
+    for a in sorted(C.ARTICLES, key=lambda x: x["iso"], reverse=True):
+        who, area = PEOPLE.get(a["author"]), C.AREA_BY_SLUG.get(a["area"])
+        mb = (ROOT / a["pdf"]).stat().st_size / 1_000_000
+        w, h = a["cover_size"]
+        by = ""
+        if who:
+            by = f'By <a href="people.html#{who["slug"]}">{esc(who["name"])}</a>'
+        if area:
+            by += (" · " if by else "") + f'<a href="capabilities/{area["slug"]}.html">{esc(area["name"])}</a>'
+        pdf = esc(a["pdf"])
+        posts += f"""<article class="post" id="{a['slug']}">
+  <a class="post__cover" href="{pdf}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{esc(a['cover'])}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async"></a>
+  <div class="post__body"><div class="insight__meta"><span>{esc(a['kind'])}</span><time datetime="{a['iso']}">{esc(a['date'])}</time></div>
+    <h2 class="post__title"><a href="{pdf}" target="_blank" rel="noopener">{esc(a['title'])}</a></h2>
+    <p class="post__summary">{esc(a['summary'])}</p>
+    <p class="post__by">{by}</p>
+    <a class="link" href="{pdf}" target="_blank" rel="noopener">Read the article {AR}</a><span class="post__file">PDF · {a['pages']} pages · {mb:.1f} MB</span></div>
+</article>"""
+        SEARCH.append(dict(t=a["title"], u=f"insights.html#{a['slug']}", k=f"{a['summary']} {area['name'] if area else ''}", ty="Article"))
+    if posts:
+        main = f'<section class="section"><div class="wrap"><div class="post-list">{posts}</div></div></section>'
+    else:
+        main = ('<section class="section"><div class="wrap"><div class="empty"><h2>Our first insights are on the way.</h2>'
+                '<p>Subscribe below and we will email you when new legal updates are published.</p></div></div></section>')
     body = f"""<main id="main">
 {inner_hero('Insights', 'Latest thinking.', 'New laws, regulations and commentary from our advocates.')}
-<section class="section"><div class="wrap"><div class="empty"><h2>Our first insights are on the way.</h2>
-  <p>Subscribe below and we will email you when new legal updates are published.</p></div></div></section>
+{main}
 {newsletter('')}
 </main>
 {footer('')}"""

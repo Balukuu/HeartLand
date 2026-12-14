@@ -76,6 +76,10 @@ Everything below renders as a dashed `[placeholder]` (or hides the feature) unti
 - **Insights.** No articles exist yet, so the home section is omitted and `/insights.html` shows an empty state.
 - **Hero photo.** The home hero uses `images/hero/hero.webp` (the sunset port skyline), shown full-viewport in the site blue
   applied in CSS (`.hero__bg` grayscale + `.hero::after` multiply), so any replacement photo gets the same look.
+- **Insights articles.** Each article on `insights.html` is a PDF the firm published, copied unchanged into `articles/`, with a
+  cover thumbnail in `images/insights/` (render page 1, about 480px wide, WebP). To add one, put both files there and add an
+  entry to `ARTICLES` in `tools/content.py` (title, date, author slug, practice-area slug, summary, page count), then rebuild.
+  The list is sorted newest first; with no entries the page shows the "first insights are on the way" message instead.
 - **Pictorial backgrounds.** The inner-page heroes, the "Ready to…" CTA bands and the mobile menu use the same photo as a
   pre-converted grayscale file, `images/hero/hero-mono.webp`, with the blue tint multiplied over it in CSS (`--photo`,
   `--photo-tint` in `site.css`). To change the picture, replace that file (grayscale, about 1600px wide, under ~120 KB).
