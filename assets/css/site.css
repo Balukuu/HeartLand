@@ -18,6 +18,14 @@
      The header and the page hero beneath it use the horizontal version so they join without a seam. */
   --grad: linear-gradient(135deg, var(--navy-deep) 0%, var(--blue) 100%);
   --grad-flat: linear-gradient(90deg, var(--navy-deep) 0%, var(--blue) 100%);
+  /* pictorial backgrounds (inner-page heroes, CTA bands, mobile menu): the skyline photo, pre-converted to grayscale
+     (images/hero/hero-mono.webp), with this blue tint multiplied over it. Same recipe as the home hero. */
+  --photo: url("../../images/hero/hero-mono.webp");
+  --photo-tint:
+    linear-gradient(0deg, rgba(6, 49, 90, .6) 0%, rgba(6, 49, 90, 0) 55%),
+    linear-gradient(90deg, rgba(0, 67, 138, .45) 0%, rgba(0, 67, 138, 0) 72%),
+    linear-gradient(rgba(0, 85, 177, .18), rgba(0, 85, 177, .18)),
+    #4a8be0;
   --focus: #2f6fd0;
   --steel: #5a799b;
   --teal: #7a99a3;
@@ -178,7 +186,14 @@ dialog::backdrop { background: rgba(6, 36, 70, .62); backdrop-filter: blur(2px);
 .search__list a:hover, .search__list a[aria-selected="true"] { background: var(--tile); }
 .search__empty { padding: 20px; color: var(--muted); }
 
-.menu { width: 100%; height: 100%; background: var(--grad); color: #fff; }
+.menu { width: 100%; height: 100%; isolation: isolate; background: var(--navy-deep) var(--photo) 52% 50% / cover no-repeat; color: #fff; }
+/* fixed, so the tint stays put if the menu ever scrolls on a short screen; darker than the banners because the links are light-weight */
+.menu::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: multiply; background:
+  linear-gradient(180deg, rgba(6, 49, 90, .3) 0%, rgba(6, 49, 90, 0) 30%),
+  linear-gradient(0deg, rgba(6, 49, 90, .6) 0%, rgba(6, 49, 90, 0) 55%),
+  linear-gradient(90deg, rgba(0, 67, 138, .7) 0%, rgba(0, 67, 138, 0) 72%),
+  linear-gradient(rgba(0, 85, 177, .25), rgba(0, 85, 177, .25)),
+  #2f6ab8; }
 .menu__top { display: flex; justify-content: space-between; align-items: center; height: var(--header-h); padding-inline: var(--gutter); }
 .menu__top button { background: none; border: 0; color: #fff; padding: 12px; margin-right: -12px; }
 .menu__top svg { width: 24px; height: 24px; }
@@ -343,7 +358,12 @@ dialog::backdrop { background: rgba(6, 36, 70, .62); backdrop-filter: blur(2px);
 .footer__legal a + a::before { content: "·"; margin-right: 6px; color: #c9d9ea; }
 
 /* ------------------------------------------------------------ inner pages */
-.page-hero { background: var(--grad-flat); color: #fff; padding-block: clamp(48px, 6vw, 88px); }
+.page-hero, .cta-band { position: relative; isolation: isolate; background: var(--navy-deep) var(--photo) center 60% / cover no-repeat; color: #fff; }
+.page-hero { padding-block: clamp(48px, 6vw, 88px); }
+.page-hero::after, .cta-band::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; mix-blend-mode: multiply; background: var(--photo-tint); }
+/* the header's own gradient fades down into the photo, so the sticky header and the hero still join without a seam */
+.page-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grad-flat);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 60%); mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 60%); }
 .page-hero .eyebrow, .cta-band .eyebrow { color: #dbe6f2; }
 .page-hero__grid { display: grid; grid-template-columns: 1fr minmax(280px, 380px); gap: 40px clamp(32px, 8vw, 120px); align-items: end; }
 .page-hero h1 { color: #fff; font-size: clamp(2.6rem, 6vw, 4.75rem); letter-spacing: -.03em; margin-bottom: 22px; }
@@ -408,7 +428,7 @@ dialog::backdrop { background: rgba(6, 36, 70, .62); backdrop-filter: blur(2px);
 .other a[aria-current] { font-weight: 500; }
 .other .more { margin-top: 18px; }
 
-.cta-band { background: var(--grad); color: #fff; padding-block: clamp(48px, 6vw, 80px); }
+.cta-band { padding-block: clamp(48px, 6vw, 80px); }
 .cta-band__in { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .cta-band h2 { color: #fff; font-size: clamp(2rem, 4.2vw, 3.4rem); max-width: 12em; }
 .mini-foot { background: var(--navy-deep); color: #dbe6f2; font-size: .75rem; padding-block: 18px; }

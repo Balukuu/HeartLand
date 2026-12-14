@@ -76,6 +76,10 @@ Everything below renders as a dashed `[placeholder]` (or hides the feature) unti
 - **Insights.** No articles exist yet, so the home section is omitted and `/insights.html` shows an empty state.
 - **Hero photo.** The home hero uses `images/hero/hero.webp` (the sunset port skyline), shown full-viewport in the site blue
   applied in CSS (`.hero__bg` grayscale + `.hero::after` multiply), so any replacement photo gets the same look.
+- **Pictorial backgrounds.** The inner-page heroes, the "Ready to…" CTA bands and the mobile menu use the same photo as a
+  pre-converted grayscale file, `images/hero/hero-mono.webp`, with the blue tint multiplied over it in CSS (`--photo`,
+  `--photo-tint` in `site.css`). To change the picture, replace that file (grayscale, about 1600px wide, under ~120 KB).
+  The footer, the sectors band, the booking header and summary, and the buttons are still the plain blue gradient.
   To swap it, overwrite that file and rebuild. The careers band reuses it. If it is missing the build falls back to
   `assets/img/hero.jpg`, then to a drawn placeholder.
 - **Home header.** On the home page the nav sits over the photo (3 links left, 3 right, search). Sectors appears once the page is
