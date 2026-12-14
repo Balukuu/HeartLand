@@ -409,7 +409,7 @@ def build_home():
 <section class="hero" aria-label="Introduction">
   <div class="hero__bg" style="background-image:url({hero})"></div>
   {logo(root, 'hero__logo hero__reveal', link=False)}
-  <div class="hero__inner"><h1 class="hero__reveal">Built for the businesses, people and markets moving Uganda forward.</h1>
+  <div class="hero__inner"><h1 class="hero__reveal">Empowering Ambition, Leading Change.</h1>
     <a class="btn btn--light hero__reveal" href="people.html">Meet our people</a></div>
 </section>
 <section class="section" id="capabilities"><div class="wrap">
@@ -454,8 +454,8 @@ def build_home():
           "email": CFG["email"], "slogan": CFG["tagline"],
           "address": {"@type": "PostalAddress", "streetAddress": "5th Floor, Afri Courts, 69 Buganda Road, Nakasero",
                       "addressLocality": "Kampala", "addressCountry": "UG", "postOfficeBoxNumber": CFG["po_box"]}}
-    page("index.html", f"{NAME} | Built for the businesses, people and markets moving Uganda forward",
-         "Heartland Advocates is a Ugandan law firm in Nakasero, Kampala. Book a consultation with an advocate at our office or by video.",
+    page("index.html", f"{NAME} | {CFG['tagline']}",
+         "Heartland Advocates is a forward-thinking Ugandan law firm in Nakasero, Kampala. Empowering Ambition, Leading Change. Book a consultation with an advocate at our office or by video.",
          body, active="", home=True,
          head_extra=f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
     SEARCH.append(dict(t="Home", u="index.html", k="home heartland advocates uganda law firm", ty="Page"))
@@ -651,7 +651,7 @@ def build_insights():
 def build_about():
     vals = "".join(f'<div class="value"><h3>{t}</h3><p>{esc(d)}</p></div>' for t, d in C.VALUES)
     body = f"""<main id="main">
-{inner_hero('About', 'Empowering ambition. Leading change.', 'A forward-thinking Ugandan law firm, bold, agile and deeply informed by legal expertise.')}
+{inner_hero('About', CFG['tagline'], 'A forward-thinking Ugandan law firm, bold, agile and deeply informed by legal expertise.')}
 <section class="section"><div class="wrap cols-2">
   <div><span class="eyebrow">Who we are</span><h2 class="h2">Think beyond transactions.</h2></div>
   <div class="prose"><p>Heartland Advocates is a forward-thinking Ugandan law firm dedicated to delivering exceptional legal services across a wide range of practice areas. Our team offers practical experience representing government institutions, state-owned enterprises, national and multinational corporations, NGOs, private individuals, and small to medium-sized enterprises.</p>
