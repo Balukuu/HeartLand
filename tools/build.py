@@ -453,12 +453,12 @@ def build_capabilities_index():
                        for i, a in enumerate(areas, 1))
         out += f'<section class="cluster"><div class="cluster__head"><h2>{esc(c["name"])}</h2><p>{esc(c["blurb"])}</p></div><div class="area-list">{rows}</div></section>'
     body = f"""<main id="main">
-{inner_hero('Capabilities', 'With you in the moments that matter.', f'{N_AREAS} practice areas, from corporate and commercial work to the personal matters that need a steady hand.')}
+{inner_hero('Capabilities', 'With you in the moments that matter.', f'{N_AREAS} practice areas, from corporate and finance advisory work to the personal matters that need a steady hand.')}
 <section class="section section--page"><div class="wrap">{out}</div></section>
 {cta_band('Not sure which area fits? Tell us and we will route you.', '')}
 </main>
 {newsletter('')}{footer('')}"""
-    page("capabilities.html", "Capabilities", f"{N_AREAS} practice areas across corporate, banking and finance, dispute resolution and private-client work at Heartland Advocates.", body, active="capabilities")
+    page("capabilities.html", "Capabilities", f"{N_AREAS} practice areas across corporate and finance advisory, energy and environment, investment and real estate, dispute resolution and private-client work at Heartland Advocates.", body, active="capabilities")
     SEARCH.append(dict(t="Capabilities", u="capabilities.html", k="practice areas services", ty="Page"))
 
 
