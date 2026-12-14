@@ -289,7 +289,8 @@ def page(path, title, desc, body, *, active="", home=False, body_class="", head_
         body = reveal_markup(body)
     full_title = title if title.startswith(NAME) else f"{title} | {NAME}"
     url = CFG["site_url"].rstrip("/") + "/" + ("" if path == "index.html" else path)
-    og_img = CFG["site_url"].rstrip("/") + "/images/group/team-group.webp"
+    og_img = CFG["site_url"].rstrip("/") + "/images/social/share-card.jpg"   # 1200x630 link-preview card, made from tools/share-card.html
+    og_alt = f"{NAME}: {CFG['tagline']}"
     out = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -297,14 +298,17 @@ def page(path, title, desc, body, *, active="", home=False, body_class="", head_
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="theme-color" content="#3f6296">
+<meta name="theme-color" content="#00438a">
 {'<meta name="robots" content="noindex">' if noindex else ''}
 <link rel="canonical" href="{esc(url)}">
 <link rel="icon" href="{root}assets/img/favicon.svg" type="image/svg+xml">
-<meta property="og:type" content="website"><meta property="og:site_name" content="{NAME}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="en_GB">
 <meta property="og:title" content="{esc(full_title)}"><meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{esc(url)}"><meta property="og:image" content="{esc(og_img)}">
+<meta property="og:url" content="{esc(url)}">
+<meta property="og:image" content="{esc(og_img)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(full_title)}"><meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{esc(og_img)}"><meta name="twitter:image:alt" content="{esc(og_alt)}">
 <link rel="preload" href="{root}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 {HEAD_JS_HOME if home else HEAD_JS}
 <link rel="stylesheet" href="{root}{versioned('assets/css/site.css')}">

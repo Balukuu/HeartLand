@@ -103,9 +103,26 @@ Modelled on the feel of winstontaylor.com: calm fades and rises, one expressive 
 
 ## Colours
 
-The site blue is `--navy` in `assets/css/site.css` (`#3f6296`, sampled from the sky in the design's home picture). Everything blue
-(header, page heroes, footer, buttons, headings, booking summary) derives from `--navy`, `--navy-deep` and `--navy-ink` at the top of that file.
-Text that sits on the blue uses the pale blues set in the same file, kept at 4.5:1 contrast or better.
+The blue is the client's banner blue, sampled from the banner image he supplied: a diagonal gradient from deep navy `#06315a` (top-left) to royal blue
+`#0055b1` (bottom-right). In `assets/css/site.css`: `--navy-deep` and `--blue` are the two ends, `--navy` (`#00438a`, the middle) is the solid colour for
+headings, links, rules and primary buttons, `--grad` (135deg) fills every blue surface (page heroes, sectors, careers and CTA bands, booking header
+and summary, menu, intro square), and `--grad-flat` (horizontal) is used by the header and the page hero beneath it so they join without a seam.
+The footer is solid `--navy-deep`. The home hero photo is grayscale with a multiply layer in the same blues. Text on the blue is white or the pale blues set in
+the same file, kept at 4.5:1 contrast or better; the favicon and `theme-color` repeat the colours.
+
+## Share card
+
+Links shared on WhatsApp, Facebook, LinkedIn, X and similar show a 1200x630 card: `images/social/share-card.jpg` (JPEG, about 100 KB, because WebP previews are
+not reliable on every platform). Every page carries `og:*` and `twitter:*` tags for it (built in `page()` in `tools/build.py`), with the page's own title and
+description under the image. The image URL is absolute and built from `site_url` in `tools/config.json`, so change that when the custom domain goes live.
+The card is designed in `tools/share-card.html`; to redo it after changing the tagline or colours, render it with Chrome and save as JPEG:
+
+```
+google-chrome --headless=new --window-size=1200,630 --screenshot=/tmp/share-card.png file://$PWD/tools/share-card.html
+python3 -c "from PIL import Image; Image.open('/tmp/share-card.png').convert('RGB').save('images/social/share-card.jpg', quality=86, optimize=True, progressive=True)"
+```
+
+Platforms cache previews: after publishing, use Facebook's Sharing Debugger or LinkedIn's Post Inspector to refresh a link they have already seen.
 
 ## Content notes
 
