@@ -689,9 +689,11 @@ dialog.bio.is-closing::backdrop { animation: fade-out .3s ease-out forwards; }
   .sectors { grid-template-columns: 1fr; }
   .people-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 74%; grid-template-columns: none; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding-bottom: 14px; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); scrollbar-width: thin; }
   .people-grid .person { scroll-snap-align: start; }
-  .people-grid--page { display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr 1fr; overflow: visible; margin-right: 0; padding-right: 0; gap: 40px 14px; }
-  .pcard__name { font-size: 1rem; margin-top: 14px; }
-  .pcard__role { font-size: .625rem; letter-spacing: .06em; }
+  .people-grid--page { display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; overflow: visible; margin-right: 0; padding-right: 0; gap: 52px 0; }
+  /* People page on phones: one person at a time, big circles */
+  .pcard__photo { width: min(100%, 20rem); }
+  .pcard__name { font-size: 1.25rem; margin: 18px 0 8px; }
+  .pcard__role { font-size: .75rem; letter-spacing: .07em; }
   .where { grid-template-columns: 1fr; }
   .insights { grid-template-columns: 1fr; }
   .post { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; padding: 24px 0 32px; }
