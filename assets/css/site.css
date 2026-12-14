@@ -183,7 +183,7 @@ dialog::backdrop { background: rgba(6, 36, 70, .62); backdrop-filter: blur(2px);
 .menu__top button { background: none; border: 0; color: #fff; padding: 12px; margin-right: -12px; }
 .menu__top svg { width: 24px; height: 24px; }
 .menu__nav { padding: 12px var(--gutter) 40px; display: grid; gap: 0; }
-.menu__nav a { display: block; padding: 18px 0; color: #fff; text-decoration: none; font-size: 1.5rem; font-weight: 300; letter-spacing: -.015em; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.menu__nav a { display: block; padding: 18px 0; color: #fff; text-decoration: none; font-size: 1.5rem; font-weight: 300; letter-spacing: -.015em; }
 .menu__nav .btn { margin-top: 28px; padding: 16px 22px; font-size: .9375rem; font-weight: 500; letter-spacing: 0; border-bottom: 0; text-align: center; }
 .menu__nav .btn--light { color: var(--navy); }
 .menu__nav .btn--light:hover { color: #0f2340; }
