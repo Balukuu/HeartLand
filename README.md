@@ -5,7 +5,7 @@ No frameworks and no build tooling beyond Python 3 (standard library only).
 
 ```
 index.html, about.html, ...   the finished website: generated pages at the repo root (GitHub Pages serves the root of main)
-capabilities/                 the 18 practice-area pages (generated)
+capabilities/                 the 24 service pages (generated; the Services page is capabilities.html, URLs unchanged)
 assets/css/site.css           all styles (hand-written)
 assets/js/site.js             behaviour: menu, search, bios, forms, booking wizard (hand-written)
 assets/js/data.js             generated: data for the booking flow and search
@@ -13,7 +13,7 @@ assets/img/                   logo mark, wordmark, favicon, hero placeholder
 images/                       team photos and hero (WebP), published as they are
 tools/
   config.json      firm facts and switches (see below)
-  content.py       practice areas, people, sectors, values
+  content.py       categories and services, people, articles, sectors, values
   build.py         generates every HTML page + sitemap + data.js
   check.py         link / anchor / alt-text / duplicate-id checker
 .nojekyll                     tells GitHub Pages to serve the files as they are (no Jekyll)
@@ -78,7 +78,7 @@ Everything below renders as a dashed `[placeholder]` (or hides the feature) unti
   applied in CSS (`.hero__bg` grayscale + `.hero::after` multiply), so any replacement photo gets the same look.
 - **Insights articles.** Each article on `insights.html` is a PDF the firm published, copied unchanged into `articles/`, with a
   cover thumbnail in `images/insights/` (render page 1, about 480px wide, WebP). To add one, put both files there and add an
-  entry to `ARTICLES` in `tools/content.py` (title, date, author slug, practice-area slug, summary, page count), then rebuild.
+  entry to `ARTICLES` in `tools/content.py` (title, date, author slug, service slug, summary, page count), then rebuild.
   The list is sorted newest first; with no entries the page shows the "first insights are on the way" message instead.
 - **Pictorial backgrounds.** The inner-page heroes, the "Ready to…" CTA bands and the mobile menu use the same photo as a
   pre-converted grayscale file, `images/hero/hero-mono.webp`, with the blue tint multiplied over it in CSS (`--photo`,
@@ -134,7 +134,7 @@ Platforms cache previews: after publishing, use Facebook's Sharing Debugger or L
 
 ## Content notes
 
-- Practice areas follow the firm profile (18). The mockup's "15 practice areas" was a placeholder; the count is taken from the list.
-- Copy for practice areas other than Banking & finance is a draft written for this build. Have the firm review it before launch.
+- Services follow the Managing Partner's lists of 2026-12-15: six categories (Corporate & Financial Advisory, Dispute Resolution, Energy, Natural Resources & Environment, Investment & Real Estate, Tax, and People & Private Clients) and 24 services. The count is taken from the list. Services that were dropped from the lists are kept, unbuilt, in `PARKED_AREAS` in `tools/content.py`.
+- Copy for services other than Banking & Finance is a draft written for this build. Have the firm review it before launch.
 - A lead advocate is only shown where a partner's profile names that area. Areas with no named lead omit the "Who leads this practice" block.
 - Names of the associates and administration staff are as printed on their staff ID cards; edit names and titles in `tools/content.py` (`TEAM`, `SUPPORT`).

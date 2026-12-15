@@ -183,11 +183,11 @@
     const render = () => {
       const q = input.value.trim().toLowerCase();
       shown = (q ? HL.search.map(i => [score(i, q), i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1])
-                 : HL.search.filter(i => i.ty === 'Practice area' || i.ty === 'Page')).slice(0, 8);
+                 : HL.search.filter(i => i.ty === 'Service' || i.ty === 'Page')).slice(0, 8);
       sel = shown.length && q ? 0 : -1;
       list.replaceChildren(...(shown.length
         ? shown.map((it, i) => h('a', { href: ROOT + it.u, role: 'option', 'aria-selected': String(i === sel) }, h('span', {}, it.t), h('small', {}, it.ty)))
-        : [h('p', { class: 'search__empty' }, 'No matches. Try a practice area such as “tax” or a name.')]));
+        : [h('p', { class: 'search__empty' }, 'No matches. Try a service such as “tax” or a name.')]));
     };
     const mark = () => $$('a', list).forEach((a, i) => a.setAttribute('aria-selected', String(i === sel)));
     $$('[data-open-search]').forEach(b => b.addEventListener('click', () => { openDialog(sd); input.value = ''; render(); input.focus(); }));
@@ -245,7 +245,7 @@
   const form = $('[data-book]');
   if (!form) return;
 
-  const STEPS = ['Choose an area', 'Advocate & time', 'Your details', 'Review & pay'];
+  const STEPS = ['Choose a service', 'Advocate & time', 'Your details', 'Review & pay'];
   const areaBySlug = Object.fromEntries(HL.areas.map(a => [a.slug, a]));
   const advBySlug = Object.fromEntries(HL.advocates.map(a => [a.slug, a]));
   const S = { step: 1, area: null, advocate: 'any', touchedAdvocate: false, meeting: 'Video call', date: null, time: null };
@@ -315,7 +315,7 @@
   const val = n => form.elements[n]?.value?.trim() || '';
 
   const validate = (n) => {
-    if (n === 1) { if (!S.area) { err('area', 'Please choose the area you need help with.'); return false; } err('area'); return true; }
+    if (n === 1) { if (!S.area) { err('area', 'Please choose the service you need help with.'); return false; } err('area'); return true; }
     if (n === 2) { if (!S.date || !S.time) { err('when', 'Please choose a date and a time.'); return false; } err('when'); return true; }
     if (n === 3) {
       let first = null; const chk = (name, ok, msg) => { const el = form.elements[name]; fieldErr(el, ok ? '' : msg); if (!ok && !first) first = el; };
@@ -381,13 +381,13 @@
   function renderReview() {
     const d = details(), dl = $('[data-review]', form);
     const row = (k, v, step) => h('div', {}, h('dt', {}, k), h('dd', {}, v), step ? h('button', { type: 'button', onclick: () => go(step) }, 'Edit') : h('span'));
-    dl.replaceChildren(row('Practice area', areaName(), 1), row('Advocate', advName(), 2), row('When', whenText() + ' (EAT)', 2), row('Meeting', S.meeting, 2),
+    dl.replaceChildren(row('Service', areaName(), 1), row('Advocate', advName(), 2), row('When', whenText() + ' (EAT)', 2), row('Meeting', S.meeting, 2),
       row('Name', d.name, 3), row('Email', d.email, 3), row('Phone', d.phone, 3), d.company && row('Company', d.company, 3), d.note && row('Notes', d.note, 3),
       row('Total today', feeText));
   }
   const message = (b) => [
     `New consultation request (${b.ref})`, '',
-    `Area: ${b.area}`, `Advocate: ${b.advocate}`, `When: ${b.when} (East Africa Time)`, `Meeting: ${b.meeting}`, '',
+    `Service: ${b.area}`, `Advocate: ${b.advocate}`, `When: ${b.when} (East Africa Time)`, `Meeting: ${b.meeting}`, '',
     `Name: ${b.name}`, `Email: ${b.email}`, `Phone: ${b.phone}`,
     b.company ? `Company: ${b.company}` : null, b.note ? `Notes: ${b.note}` : null,
   ].filter(x => x !== null).join('\n');

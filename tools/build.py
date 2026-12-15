@@ -96,13 +96,16 @@ for p in C.PARTNERS:
 ALL_ADVOCATE_SLUGS = [p["slug"] for p in C.PARTNERS]
 N_AREAS = len(C.AREAS)
 ADJ = {
-    "corporate-commercial": "corporate", "mergers-acquisitions": "M&A", "regulatory-compliance": "compliance",
-    "intellectual-property": "IP", "tax": "tax", "construction": "construction", "cyber-law-ai": "technology",
-    "energy-environment": "energy", "banking-finance": "banking", "civil-litigation": "litigation",
-    "alternative-dispute-resolution": "mediation", "personal-injury": "personal injury", "employment": "employment",
-    "immigration": "immigration", "family-estates": "family", "elderly-law": "elderly law",
+    "banking-finance": "banking", "corporate-transactions-funding": "corporate", "regulatory-compliance": "compliance",
+    "litigation": "litigation", "arbitration": "arbitration", "mediation": "mediation",
+    "climate-change": "climate", "energy-projects": "energy", "environmental-impact-regulatory-advisory": "environmental",
+    "mining-minerals": "mining", "acquisitions-disposals-conveyancing": "acquisitions", "property-finance-security": "property finance",
+    "construction-site-development": "construction", "construction-disputes-resolution": "construction disputes", "leasing-agreements": "leasing",
+    "tax-compliance": "tax compliance", "tax-disputes-resolution": "tax disputes", "tax-due-diligence": "tax due diligence",
+    "employment": "employment", "immigration": "immigration", "family-estates": "family", "elderly-law": "elderly law",
     "entertainment-law": "entertainment", "sports-law": "sports",
 }
+assert {x["slug"] for x in C.AREAS} == set(ADJ), "ADJ must cover every service"
 SEARCH = []
 
 
@@ -153,7 +156,7 @@ def person_circle(p, mode, with_id=False):
 
 
 # ------------------------------------------------------------------ shell
-NAV_LEFT =[("capabilities", "Capabilities", "capabilities.html"), ("people", "People", "people.html"),
+NAV_LEFT =[("capabilities", "Services", "capabilities.html"), ("people", "People", "people.html"),
             ("insights", "Insights", "insights.html"), ("sectors", "Sectors", "sectors.html")]
 NAV_RIGHT = [("about", "About", "about.html"), ("contact", "Contact", "contact.html"), ("careers", "Careers", "careers.html")]
 
@@ -184,7 +187,7 @@ def overlays(root):
 </dialog>
 <dialog class="search" data-search aria-label="Search">
   <form method="dialog" class="search__field" role="search">{SEARCH_I}
-    <input type="search" placeholder="Search practice areas, people, sectors…" aria-label="Search" data-search-input autocomplete="off">
+    <input type="search" placeholder="Search services, people, sectors…" aria-label="Search" data-search-input autocomplete="off">
     <button class="search__close" value="close">Esc</button></form>
   <div class="search__list" data-search-list role="listbox" aria-label="Results"></div>
 </dialog>"""
@@ -203,7 +206,7 @@ def footer(root):
     <div class="footer__top">
       <div>{logo(root)}<p class="footer__tag">{esc(CFG['tagline'])}</p></div>
       <div><h4>Firm</h4><ul>
-        <li><a href="{root}capabilities.html">Capabilities</a></li><li><a href="{root}sectors.html">Sectors</a></li>
+        <li><a href="{root}capabilities.html">Services</a></li><li><a href="{root}sectors.html">Sectors</a></li>
         <li><a href="{root}people.html">People</a></li><li><a href="{root}about.html">About</a></li><li><a href="{root}careers.html">Careers</a></li></ul></div>
       <div><h4>Contact</h4><ul>
         <li><a href="{tel_href()}">{esc(CFG['phone'])}</a></li>
@@ -382,11 +385,11 @@ def build_home():
     n = N_AREAS
 
     caps = "".join(
-        f"""<article class="cap"><span class="cap__n">{i:02d}</span><h3><a href="capabilities/{C.CLUSTER_LINK[c['slug']]}.html">{esc(c['name'])}</a></h3>
-        <p>{esc(c['blurb'])}</p><span class="link" aria-hidden="true">Explore {AR}</span></article>"""
+        f"""<article class="cap"><span class="cap__n">{i:02d}</span><h3><a href="capabilities.html#{c['slug']}">{esc(c['name'])}</a></h3>
+        <p>{esc(' · '.join(x['name'] for x in C.AREAS if x['cluster'] == c['slug']))}</p><span class="link" aria-hidden="true">Explore {AR}</span></article>"""
         for i, c in enumerate(C.CLUSTERS, 1))
 
-    steps = [("Choose your area", "Pick the practice area that fits, or ask us to route you.", "Or ask us to route you."),
+    steps = [("Choose your service", "Pick the service that fits, or ask us to route you.", "Or ask us to route you."),
              ("Pick a time", "Choose an advocate and meet at our Nakasero office or by video.", "Office in Nakasero or video."),
              ("Pay securely", "MTN MoMo, Airtel Money or card, with an instant receipt.", "MoMo, Airtel Money or card."),
              ("Meet and follow up", "Share documents and track next steps in your client portal.", "Documents and progress in your client portal.")]
@@ -412,8 +415,8 @@ def build_home():
   <div class="hero__inner"><h1 class="hero__reveal">Empowering Ambition, Leading Change.</h1>
     <a class="btn btn--light hero__reveal" href="people.html">Meet our people</a></div>
 </section>
-<section class="section" id="capabilities"><div class="wrap">
-  {sec_head('Capabilities', 'With you in the moments that matter.', (f'All {n} practice areas', 'capabilities.html'))}
+<section class="section" id="services"><div class="wrap">
+  {sec_head('Services', 'With you in the moments that matter.', (f'All {n} services', 'capabilities.html'))}
   <div class="cap-grid">{caps}</div>
 </div></section>
 
@@ -467,15 +470,15 @@ def build_capabilities_index():
         areas = [a for a in C.AREAS if a["cluster"] == c["slug"]]
         rows = "".join(f"""<a href="capabilities/{a['slug']}.html"><span class="cap__n">{i:02d}</span><strong>{esc(a['name'])}</strong>{AR}<span>{esc(a['short'])}</span></a>"""
                        for i, a in enumerate(areas, 1))
-        out += f'<section class="cluster"><div class="cluster__head"><h2>{esc(c["name"])}</h2><p>{esc(c["blurb"])}</p></div><div class="area-list">{rows}</div></section>'
+        out += f'<section class="cluster" id="{c["slug"]}"><div class="cluster__head"><h2>{esc(c["name"])}</h2></div><div class="area-list">{rows}</div></section>'
     body = f"""<main id="main">
-{inner_hero('Capabilities', 'With you in the moments that matter.', f'{N_AREAS} practice areas, from corporate and finance advisory work to the personal matters that need a steady hand.')}
+{inner_hero('Services', 'With you in the moments that matter.', f'{N_AREAS} services in {len(C.CLUSTERS)} categories, from corporate and financial advisory to the personal matters that need a steady hand.')}
 <section class="section section--page"><div class="wrap">{out}</div></section>
-{cta_band('Not sure which area fits? Tell us and we will route you.', '')}
+{cta_band('Not sure which service fits? Tell us and we will route you.', '')}
 </main>
 {newsletter('')}{footer('')}"""
-    page("capabilities.html", "Capabilities", f"{N_AREAS} practice areas across corporate and finance advisory, energy and environment, investment and real estate, dispute resolution and private-client work at Heartland Advocates.", body, active="capabilities")
-    SEARCH.append(dict(t="Capabilities", u="capabilities.html", k="practice areas services", ty="Page"))
+    page("capabilities.html", "Services", f"{N_AREAS} services across corporate and financial advisory, dispute resolution, energy, natural resources and environment, investment and real estate, tax, and private-client work at Heartland Advocates.", body, active="capabilities")
+    SEARCH.append(dict(t="Services", u="capabilities.html", k="services practice areas capabilities legal", ty="Page"))
 
 
 def build_practice(a):
@@ -484,7 +487,7 @@ def build_practice(a):
     lead = PEOPLE.get(a["lead"]) if a["lead"] else None
     book = f"{root}book.html?area={a['slug']}" + (f"&advocate={lead['slug']}" if lead else "")
     wa = wa_url(f"Hello Heartland Advocates, I have a question about {a['name'].lower()}.")
-    sub = [("Overview", "overview"), ("Services", "services")] + ([("Who leads it", "lead")] if lead else []) + [("How it works", "how"), ("FAQs", "faqs")]
+    sub = [("Overview", "overview"), ("What we help with", "services")] + ([("Who leads it", "lead")] if lead else []) + [("How it works", "how"), ("FAQs", "faqs")]
 
     help_html = "".join(f'<div class="help__item"><span class="cap__n">{i:02d}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for i, (t, d) in enumerate(a["help"], 1))
     lead_html = ""
@@ -513,7 +516,7 @@ def build_practice(a):
 
     body = f"""<main id="main">
 <section class="page-hero"><div class="wrap">
-  <div class="page-hero__grid"><div><span class="eyebrow">Practice area</span><h1>{esc(a['name'])}</h1><p class="lede">{esc(a['intro'])}</p>{hero_cta}</div>
+  <div class="page-hero__grid"><div><span class="eyebrow">Service</span><h1>{esc(a['name'])}</h1><p class="lede">{esc(a['intro'])}</p>{hero_cta}</div>
     <dl class="facts"><div><dt>Consultation fee</dt><dd>{fee()}</dd></div><div><dt>Length</dt><dd>{ph('consultation_length', '[Duration]')}</dd></div>
       <div><dt>Meet</dt><dd>Nakasero office or video</dd></div><div><dt>Pay by</dt><dd>MoMo, Airtel Money or card</dd></div></dl></div>
 </div></section>
@@ -528,13 +531,13 @@ def build_practice(a):
 <aside class="aside" aria-label="Book and related areas">
   <div class="talk"><h2>Talk to a {esc(adj)} advocate</h2><p>Book online any time. We confirm by email{' and WhatsApp' if wa else ''}.</p>
     <a class="btn btn--primary" href="{book}">Book a consultation</a>{wa_btns}<span class="small">What you share with us is confidential.</span></div>
-  <div class="other"><h3>Other practice areas</h3>{other}<a class="link link--plain more" href="{root}capabilities.html">All {N_AREAS} practice areas {AR}</a></div>
+  <div class="other"><h3>Other services</h3>{other}<a class="link link--plain more" href="{root}capabilities.html">All {N_AREAS} services {AR}</a></div>
 </aside></div>
 {cta_band(f'Ready to discuss your {esc(adj)} matter?', root)}
 </main>
 {mini_foot()}"""
     page(f"capabilities/{a['slug']}.html", a["name"], a["intro"], body, active="capabilities")
-    SEARCH.append(dict(t=a["name"], u=f"capabilities/{a['slug']}.html", k=a["kw"] + " " + a["short"], ty="Practice area"))
+    SEARCH.append(dict(t=a["name"], u=f"capabilities/{a['slug']}.html", k=a["kw"] + " " + a["short"], ty="Service"))
 
 
 def bio_text(p):
@@ -744,11 +747,11 @@ def build_book():
   <noscript><div class="notice"><strong>JavaScript is needed for online booking.</strong>Please call {esc(CFG['phone'])} or email {esc(CFG['email'])} and we will arrange a time.</div></noscript>
   <div class="wizard">
     <form class="wcard" id="bookForm" novalidate data-book>
-      <div class="stepper"><p class="stepper__now" aria-live="polite">Step <b data-step-n>1</b> of 4 · <b data-step-name>Choose an area</b></p>
-        <ol><li class="is-now" data-s="1"><button type="button" tabindex="-1"><span>Choose an area</span></button></li><li data-s="2"><button type="button" tabindex="-1"><span>Advocate &amp; time</span></button></li>
+      <div class="stepper"><p class="stepper__now" aria-live="polite">Step <b data-step-n>1</b> of 4 · <b data-step-name>Choose a service</b></p>
+        <ol><li class="is-now" data-s="1"><button type="button" tabindex="-1"><span>Choose a service</span></button></li><li data-s="2"><button type="button" tabindex="-1"><span>Advocate &amp; time</span></button></li>
         <li data-s="3"><button type="button" tabindex="-1"><span>Your details</span></button></li><li data-s="4"><button type="button" tabindex="-1"><span>Review &amp; pay</span></button></li></ol></div>
       <div class="wcard__in">
-        <section data-step="1"><h2 tabindex="-1">What do you need help with?</h2><p class="sub">Choose the closest area. Not sure? Pick “Help me choose” and we will route you.</p>{groups}<p class="form-note is-err" data-err="area" role="alert"></p></section>
+        <section data-step="1"><h2 tabindex="-1">What do you need help with?</h2><p class="sub">Choose the closest service. Not sure? Pick “Help me choose” and we will route you.</p>{groups}<p class="form-note is-err" data-err="area" role="alert"></p></section>
         <section data-step="2" hidden><h2 tabindex="-1">Choose an advocate and a time</h2><p class="sub">Pick who you would like to meet, how, and when.</p>
           <p class="group-label">Advocate</p><div class="tiles" data-advocates>{adv}</div>
           <p class="group-label">How would you like to meet?</p><div class="seg">
@@ -772,7 +775,7 @@ def build_book():
       <div class="wcard__foot"><button type="button" class="btn btn--outline" data-back hidden>Back</button><button type="button" class="btn btn--primary" data-next style="margin-left:auto">Continue</button></div>
     </form>
     <aside class="summary" aria-label="Your booking"><h2>Your booking</h2><dl>
-      <div><dt>Practice area</dt><dd data-sum="area" class="is-empty">Not chosen yet</dd></div>
+      <div><dt>Service</dt><dd data-sum="area" class="is-empty">Not chosen yet</dd></div>
       <div><dt>Advocate</dt><dd data-sum="advocate" class="is-empty">First available</dd></div>
       <div><dt>When</dt><dd data-sum="when" class="is-empty">Not chosen yet</dd></div>
       <div><dt>Meeting</dt><dd data-sum="meeting">Video call</dd></div></dl>
@@ -783,12 +786,12 @@ def build_book():
   </div>
 </div></main>
 {mini_foot()}"""
-    page("book.html", "Book a consultation", "Book a consultation with an advocate at Heartland Advocates. Choose an area, pick a time and meet at our Nakasero office or by video.", body, chrome=False, reveal=False)
+    page("book.html", "Book a consultation", "Book a consultation with an advocate at Heartland Advocates. Choose a service, pick a time and meet at our Nakasero office or by video.", body, chrome=False, reveal=False)
     # chrome=False skips overlays; booking has its own slim header, no search/menu needed
 
 
 def build_404():
-    body = f"""<main id="main">{inner_hero('Error 404', 'We can’t find that page.', 'The link may be out of date. Try one of these instead.', f'<div class="page-hero__cta"><a class="btn btn--light" href="@@ROOT@@index.html">Back to home</a><a class="link link--light" href="@@ROOT@@capabilities.html">Practice areas</a></div>')}</main>
+    body = f"""<main id="main">{inner_hero('Error 404', 'We can’t find that page.', 'The link may be out of date. Try one of these instead.', f'<div class="page-hero__cta"><a class="btn btn--light" href="@@ROOT@@index.html">Back to home</a><a class="link link--light" href="@@ROOT@@capabilities.html">Services</a></div>')}</main>
 {footer(SITE_BASE)}"""
     page("404.html", "Page not found", "Page not found.", body, noindex=True, root=SITE_BASE)
 
