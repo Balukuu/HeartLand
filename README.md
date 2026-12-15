@@ -5,7 +5,7 @@ No frameworks and no build tooling beyond Python 3 (standard library only).
 
 ```
 index.html, about.html, ...   the finished website: generated pages at the repo root (GitHub Pages serves the root of main)
-capabilities/                 the 24 service pages (generated; the Services page is capabilities.html, URLs unchanged)
+capabilities/                 the 33 service pages (generated; the Services page is capabilities.html, URLs unchanged)
 assets/css/site.css           all styles (hand-written)
 assets/js/site.js             behaviour: menu, search, bios, forms, booking wizard (hand-written)
 assets/js/data.js             generated: data for the booking flow and search
@@ -134,7 +134,7 @@ Platforms cache previews: after publishing, use Facebook's Sharing Debugger or L
 
 ## Content notes
 
-- Services follow the Managing Partner's lists of 2026-12-15: six categories (Corporate & Financial Advisory, Dispute Resolution, Energy, Natural Resources & Environment, Investment & Real Estate, Tax, and People & Private Clients) and 24 services. The count is taken from the list. Services that were dropped from the lists are kept, unbuilt, in `PARKED_AREAS` in `tools/content.py`.
+- Services follow the Managing Partner's lists of 2026-12-15 and 2026-12-16: nine categories (Corporate & Financial Advisory, Dispute Resolution, Energy, Natural Resources & Environment, Investment & Real Estate, Tax, Elderly, Family & Estates, Technology, Media & Telecommunications, Intellectual Property, Entertainment & Sports, and Employment) and 33 services. The counts are taken from the list. Services that are not in the lists are kept, unbuilt, in `PARKED_AREAS` in `tools/content.py`. A service with no `lead` (the Technology, Media & Telecommunications ones) is built without a "Who leads it" section and booked without a pre-selected advocate. `ADJ` in `tools/build.py` must have an entry for every service slug.
 - Copy for services other than Banking & Finance is a draft written for this build. Have the firm review it before launch.
 - A lead advocate is only shown where a partner's profile names that area. Areas with no named lead omit the "Who leads this practice" block.
 - Names of the associates and administration staff are as printed on their staff ID cards; edit names and titles in `tools/content.py` (`TEAM`, `SUPPORT`).

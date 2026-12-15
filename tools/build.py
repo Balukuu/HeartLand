@@ -95,6 +95,8 @@ for p in C.PARTNERS:
     PEOPLE[p["slug"]] = p
 ALL_ADVOCATE_SLUGS = [p["slug"] for p in C.PARTNERS]
 N_AREAS = len(C.AREAS)
+N_WORDS = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
+N_CATS = N_WORDS.get(len(C.CLUSTERS), str(len(C.CLUSTERS)))
 ADJ = {
     "banking-finance": "banking", "corporate-transactions-funding": "corporate", "regulatory-compliance": "compliance",
     "litigation": "litigation", "arbitration": "arbitration", "mediation": "mediation",
@@ -102,8 +104,13 @@ ADJ = {
     "mining-minerals": "mining", "acquisitions-disposals-conveyancing": "acquisitions", "property-finance-security": "property finance",
     "construction-site-development": "construction", "construction-disputes-resolution": "construction disputes", "leasing-agreements": "leasing",
     "tax-compliance": "tax compliance", "tax-disputes-resolution": "tax disputes", "tax-due-diligence": "tax due diligence",
-    "employment": "employment", "immigration": "immigration", "family-estates": "family", "elderly-law": "elderly law",
-    "entertainment-law": "entertainment", "sports-law": "sports",
+    "debt-recovery": "debt recovery",
+    "estate-planning": "estate planning", "family-disputes-resolution": "family disputes", "trusts": "trusts",
+    "fintechs": "fintech", "e-commerce": "e-commerce", "media-telecoms-licensing-regulation": "media and telecoms",
+    "brand-protection": "brand protection", "franchise-protection-advisory": "franchise", "technology-music-distribution": "music distribution",
+    "collective-bargaining-representation": "collective bargaining",
+    "employment-disputes": "employment disputes", "employment-policies": "employment policy",
+    "agreements-review-representation": "employment agreement", "workforce-planning-compliance": "workforce",
 }
 assert {x["slug"] for x in C.AREAS} == set(ADJ), "ADJ must cover every service"
 SEARCH = []
@@ -472,12 +479,12 @@ def build_capabilities_index():
                        for i, a in enumerate(areas, 1))
         out += f'<section class="cluster" id="{c["slug"]}"><div class="cluster__head"><h2>{esc(c["name"])}</h2></div><div class="area-list">{rows}</div></section>'
     body = f"""<main id="main">
-{inner_hero('Services', 'With you in the moments that matter.', f'{N_AREAS} services in {len(C.CLUSTERS)} categories, from corporate and financial advisory to the personal matters that need a steady hand.')}
+{inner_hero('Services', 'With you in the moments that matter.', f'{N_AREAS} services in {N_CATS} categories, from corporate and financial advisory to the personal matters that need a steady hand.')}
 <section class="section section--page"><div class="wrap">{out}</div></section>
 {cta_band('Not sure which service fits? Tell us and we will route you.', '')}
 </main>
 {newsletter('')}{footer('')}"""
-    page("capabilities.html", "Services", f"{N_AREAS} services across corporate and financial advisory, dispute resolution, energy, natural resources and environment, investment and real estate, tax, and private-client work at Heartland Advocates.", body, active="capabilities")
+    page("capabilities.html", "Services", f"{N_AREAS} legal services in {N_CATS} categories at Heartland Advocates, from corporate and financial advisory and dispute resolution to tax, technology, intellectual property and employment.", body, active="capabilities")
     SEARCH.append(dict(t="Services", u="capabilities.html", k="services practice areas capabilities legal", ty="Page"))
 
 
@@ -618,7 +625,8 @@ def build_sectors():
 def build_insights():
     posts = ""
     for a in sorted(C.ARTICLES, key=lambda x: x["iso"], reverse=True):
-        who, area = PEOPLE.get(a["author"]), C.AREA_BY_SLUG.get(a["area"])
+        who, area = PEOPLE.get(a["author"]), C.AREA_BY_SLUG.get(a.get("area"))
+        cat = next((c for c in C.CLUSTERS if c["slug"] == a.get("category")), None)
         mb = (ROOT / a["pdf"]).stat().st_size / 1_000_000
         w, h = a["cover_size"]
         by = ""
@@ -626,6 +634,8 @@ def build_insights():
             by = f'By <a href="people.html#{who["slug"]}">{esc(who["name"])}</a>'
         if area:
             by += (" · " if by else "") + f'<a href="capabilities/{area["slug"]}.html">{esc(area["name"])}</a>'
+        elif cat:
+            by += (" · " if by else "") + f'<a href="capabilities.html#{cat["slug"]}">{esc(cat["name"])}</a>'
         pdf = esc(a["pdf"])
         posts += f"""<article class="post" id="{a['slug']}">
   <a class="post__cover" href="{pdf}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{esc(a['cover'])}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async"></a>
@@ -635,7 +645,7 @@ def build_insights():
     <p class="post__by">{by}</p>
     <a class="link" href="{pdf}" target="_blank" rel="noopener">Read the article {AR}</a><span class="post__file">PDF · {a['pages']} pages · {mb:.1f} MB</span></div>
 </article>"""
-        SEARCH.append(dict(t=a["title"], u=f"insights.html#{a['slug']}", k=f"{a['summary']} {area['name'] if area else ''}", ty="Article"))
+        SEARCH.append(dict(t=a["title"], u=f"insights.html#{a['slug']}", k=f"{a['summary']} {area['name'] if area else cat['name'] if cat else ''}", ty="Article"))
     if posts:
         main = f'<section class="section"><div class="wrap"><div class="post-list">{posts}</div></div></section>'
     else:
