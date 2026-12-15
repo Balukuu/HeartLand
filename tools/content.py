@@ -226,7 +226,7 @@ AREAS = [
         ("Family and charitable trusts", "Trusts for families, dependants and charitable purposes.")],
        lead="abraham-mumbere", short="Setting up trusts and advising trustees and beneficiaries.", kw="trust trustee trust deed beneficiary estate settlor"),
 
-    # ---- Technology, Media & Telecommunications (no lead partner named yet)
+    # ---- Technology, Media & Telecommunications (lead: Martha)
     _a("fintechs", "Fintechs", "technology-media-telecommunications",
        "Legal advice for payment providers, digital lenders and other financial technology businesses.",
        "We advise fintech start-ups, payment providers and established financial institutions on launching and running financial technology products lawfully. That includes licensing and regulatory approvals, partnership and platform agreements, and compliance with the rules on payments and data.",
@@ -234,7 +234,7 @@ AREAS = [
         ("Payments and mobile money", "Payment services and mobile money arrangements."),
         ("Partnerships and platform agreements", "Contracts with banks, telecoms, agents and customers."),
         ("Data and compliance", "Handling customer data and meeting regulatory obligations.")],
-       short="Licensing, payments and compliance for fintechs.", kw="fintech payments mobile money digital lending licence start-up wallet"),
+       lead="martha-uwizeye", short="Licensing, payments and compliance for fintechs.", kw="fintech payments mobile money digital lending licence start-up wallet"),
     _a("e-commerce", "E-Commerce", "technology-media-telecommunications",
        "Legal support for online businesses, from terms and conditions to marketplaces and payments.",
        "Selling online brings its own legal questions. We advise e-commerce businesses and platforms on their terms of use, customer and supplier agreements, consumer protection, electronic transactions and the handling of customer data.",
@@ -242,7 +242,7 @@ AREAS = [
         ("Marketplace and supplier agreements", "Contracts with sellers, suppliers and logistics partners."),
         ("Consumer protection", "Meeting the rules on selling to consumers online."),
         ("Electronic transactions", "Electronic contracts, signatures and online payments.")],
-       short="Terms, marketplaces and consumer rules for online businesses.", kw="online ecommerce e-commerce website platform marketplace digital data privacy shop"),
+       lead="martha-uwizeye", short="Terms, marketplaces and consumer rules for online businesses.", kw="online ecommerce e-commerce website platform marketplace digital data privacy shop"),
     _a("media-telecoms-licensing-regulation", "Media & Telecoms Licensing and Regulation", "technology-media-telecommunications",
        "Licences, approvals and regulatory compliance for media and telecommunications businesses.",
        "Broadcasters, publishers, telecom operators and digital media businesses work in regulated sectors. We advise on obtaining and keeping the licences they need, on regulatory compliance, and on dealings with the regulators, including the Uganda Communications Commission.",
@@ -250,7 +250,7 @@ AREAS = [
         ("Regulatory compliance", "Meeting licence conditions and reporting requirements."),
         ("Regulator engagement", "Dealing with the regulator on approvals and enforcement."),
         ("Commercial agreements", "Content, carriage, interconnection and distribution agreements.")],
-       short="Licences and compliance for media and telecoms businesses.", kw="telecom telecommunications media broadcasting licence UCC regulation radio television"),
+       lead="martha-uwizeye", short="Licences and compliance for media and telecoms businesses.", kw="telecom telecommunications media broadcasting licence UCC regulation radio television"),
 
     # ---- Intellectual Property, Entertainment & Sports (lead: David, who took over IP from Daniel)
     _a("brand-protection", "Brand Protection", "intellectual-property-entertainment-sports",
@@ -410,7 +410,7 @@ PARTNERS = [
               "He is characterised by his preference for resolving conflicts as quickly as possible before they result in commercial damage to our clients. His practice is commercially driven, alongside a humanitarian desire to practise elderly law, which has inspired him to venture into Estate Planning, Elder Abuse and Neglect as well as Healthcare Planning.",
               "Abraham is an Advocate of the High Court of Uganda and a member of the Uganda Law Society and East African Law Society."]),
     dict(slug="martha-uwizeye", name="Martha Uwizeye", role="Partner",
-         focus="Corporate & financial advisory",
+         focus="Corporate, financial & technology advisory",
          phone="+256 757 073 232", email="uwizeye@hladvocates.com",
          bio=["Martha Uwizeye is a partner at the firm with a focus on corporate and commercial law, regulatory compliance, banking and finance, and land transactions.",
               "She has built a solid reputation for providing clear, practical legal advice on complex matters involving contract structuring, compliance frameworks, and high-value transactions. Martha regularly advises local and international clients, including financial institutions, private companies, and development agencies.",

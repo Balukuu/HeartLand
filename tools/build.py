@@ -789,7 +789,7 @@ def build_book():
       <div><dt>Advocate</dt><dd data-sum="advocate" class="is-empty">First available</dd></div>
       <div><dt>When</dt><dd data-sum="when" class="is-empty">Not chosen yet</dd></div>
       <div><dt>Meeting</dt><dd data-sum="meeting">Video call</dd></div></dl>
-      <div class="total"><span>Total today</span><strong>{fee()}</strong></div>
+      <div class="total"><span>Consultation fee</span><strong>{fee()}</strong></div>
       <ul><li>{CHECK_I}<span>Confidential from the first message</span></li>
       <li>{CHECK_I}<span>{'Receipt by email and WhatsApp' if gateway else 'Confirmation by email' + (' and WhatsApp' if wa else '')}</span></li>
       <li>{CHECK_I}<span>{cancel}</span></li></ul></aside>

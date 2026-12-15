@@ -383,7 +383,7 @@
     const row = (k, v, step) => h('div', {}, h('dt', {}, k), h('dd', {}, v), step ? h('button', { type: 'button', onclick: () => go(step) }, 'Edit') : h('span'));
     dl.replaceChildren(row('Service', areaName(), 1), row('Advocate', advName(), 2), row('When', whenText() + ' (EAT)', 2), row('Meeting', S.meeting, 2),
       row('Name', d.name, 3), row('Email', d.email, 3), row('Phone', d.phone, 3), d.company && row('Company', d.company, 3), d.note && row('Notes', d.note, 3),
-      row('Total today', feeText));
+      row('Consultation fee', feeText));
   }
   const message = (b) => [
     `New consultation request (${b.ref})`, '',

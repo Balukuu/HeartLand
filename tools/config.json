@@ -15,7 +15,7 @@
   "office_hours": null,
   "_office_hours_hint": "e.g. \"Mon–Fri, 8:30am–5:00pm\"",
 
-  "consultation_fee": null,
+  "consultation_fee": "UGX 500,000",
   "_consultation_fee_hint": "e.g. \"UGX 150,000\"",
   "consultation_length": null,
   "_consultation_length_hint": "e.g. \"45 minutes\"",
