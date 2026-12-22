@@ -13,6 +13,7 @@ import hashlib
 import html
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 from urllib.parse import quote, urlparse
@@ -34,7 +35,16 @@ NAME = "Heartland Advocates"
 # Path the site is served from: "/" on a custom domain, "/HeartLand/" on a GitHub Pages project site.
 # Only the 404 page needs it (the host serves it for any missing URL, at any depth, so relative links would break there).
 SITE_BASE = urlparse(CFG["site_url"]).path.rstrip("/") + "/"
+GEN_DIRS = ("about", "book", "capabilities", "careers", "contact", "insights", "people", "sectors")
 UNSET = []  # config keys that rendered as placeholders (reported at the end)
+
+
+def page_url_path(path):
+    if path == "index.html":
+        return ""
+    if path.endswith("/index.html"):
+        return path[:-len("index.html")]
+    return path
 
 
 def esc(s):
@@ -81,7 +91,7 @@ def logo(root, extra="", link=True, tabindex=None, word="white"):
         f'<img class="logo__word" src="{root}assets/img/wordmark-{word}.png" alt="" width="454" height="136">'
     )
     if link:
-        return f'<a class="logo {extra}" href="{root}index.html" aria-label="{NAME}, home">{inner}</a>'
+        return f'<a class="logo {extra}" href="{root or "./"}" aria-label="{NAME}, home">{inner}</a>'
     return f'<div class="logo {extra}" role="img" aria-label="{NAME}">{inner}</div>'
 
 
@@ -130,7 +140,7 @@ def person_card(p, mode, with_id=False):
         photo = f'<div class="person__photo"><div class="person__mono" aria-hidden="true">{initials}</div></div>'
     name = esc(p["name"])
     title = {"open": f'<button type="button" data-open-bio="{p["slug"]}">{name}</button>',
-             "link": f'<a href="people.html#{p["slug"]}">{name}</a>'}.get(mode, name)
+             "link": f'<a href="@@ROOT@@people/#{p["slug"]}">{name}</a>'}.get(mode, name)
     focus = f'<p>{esc(p["focus"])}</p>' if p.get("focus") else ""
     go = f'<span class="person__go" aria-hidden="true">{ARROW_UP}</span>' if mode != "static" else ""
     ident = f' id="{p["slug"]}"' if with_id else ""
@@ -159,9 +169,9 @@ def person_circle(p, mode, with_id=False):
 
 
 # ------------------------------------------------------------------ shell
-NAV_LEFT =[("capabilities", "Services", "capabilities.html"), ("people", "People", "people.html"),
-            ("insights", "Insights", "insights.html"), ("sectors", "Sectors", "sectors.html")]
-NAV_RIGHT = [("about", "About", "about.html"), ("contact", "Contact", "contact.html"), ("careers", "Careers", "careers.html")]
+NAV_LEFT = [("capabilities", "Services", "capabilities/"), ("people", "People", "people/"),
+            ("insights", "Insights", "insights/"), ("sectors", "Sectors", "sectors/")]
+NAV_RIGHT = [("about", "About", "about/"), ("contact", "Contact", "contact/"), ("careers", "Careers", "careers/")]
 
 
 def header(root, active="", home=False):
@@ -186,7 +196,7 @@ def overlays(root):
     all_links = "".join(f'<a href="{root}{h}">{l}</a>' for _, l, h in NAV_LEFT + NAV_RIGHT)
     return f"""<dialog class="menu" data-menu aria-label="Menu">
   <div class="menu__top">{logo(root)}<button type="button" data-close aria-label="Close menu">{CLOSE_I}</button></div>
-  <nav class="menu__nav" aria-label="Menu">{all_links}<a class="btn btn--light" href="{root}book.html">Book a consultation</a></nav>
+  <nav class="menu__nav" aria-label="Menu">{all_links}<a class="btn btn--light" href="{root}book/">Book a consultation</a></nav>
 </dialog>
 <dialog class="search" data-search aria-label="Search">
   <form method="dialog" class="search__field" role="search">{SEARCH_I}
@@ -209,17 +219,17 @@ def footer(root):
     <div class="footer__top">
       <div>{logo(root)}<p class="footer__tag">{esc(CFG['tagline'])}</p></div>
       <div><h4>Firm</h4><ul>
-        <li><a href="{root}capabilities.html">Services</a></li><li><a href="{root}sectors.html">Sectors</a></li>
-        <li><a href="{root}people.html">People</a></li><li><a href="{root}about.html">About</a></li><li><a href="{root}careers.html">Careers</a></li></ul></div>
+        <li><a href="{root}capabilities/">Services</a></li><li><a href="{root}sectors/">Sectors</a></li>
+        <li><a href="{root}people/">People</a></li><li><a href="{root}about/">About</a></li><li><a href="{root}careers/">Careers</a></li></ul></div>
       <div><h4>Contact</h4><ul>
         <li><a href="{tel_href()}">{esc(CFG['phone'])}</a></li>
         {f'<li><a href="{wa}">WhatsApp</a></li>' if wa else ''}
         <li><a href="mailto:{esc(CFG['email'])}">{esc(CFG['email'])}</a></li>
-        <li><a href="{root}contact.html">Nakasero, Kampala</a></li></ul></div>
+        <li><a href="{root}contact/">Nakasero, Kampala</a></li></ul></div>
       <div><h4>Clients</h4><ul>
-        <li><a href="{root}book.html">Book a consultation</a></li>
+        <li><a href="{root}book/">Book a consultation</a></li>
         {f'<li><a href="{esc(portal)}">Client portal</a></li>' if portal else ''}
-        <li><a href="{root}insights.html">Insights</a></li></ul></div>
+        <li><a href="{root}insights/">Insights</a></li></ul></div>
     </div>
     <div class="footer__bottom"><span>© {YEAR} {NAME}. All rights reserved.</span>
       <span>{esc(CFG['regulatory_note']) if CFG.get('regulatory_note') else ''}</span>
@@ -310,7 +320,7 @@ def page(path, title, desc, body, *, active="", home=False, body_class="", head_
     if reveal:
         body = reveal_markup(body)
     full_title = title if title.startswith(NAME) else f"{title} | {NAME}"
-    url = CFG["site_url"].rstrip("/") + "/" + ("" if path == "index.html" else path)
+    url = CFG["site_url"].rstrip("/") + "/" + page_url_path(path)
     og_img = CFG["site_url"].rstrip("/") + "/images/social/share-card.jpg"   # 1200x630 link-preview card, made from tools/share-card.html
     og_alt = f"{NAME}: {CFG['tagline']}"
     out = f"""<!DOCTYPE html>
@@ -370,7 +380,7 @@ def newsletter(root, heading="Stay ahead of legal change."):
 
 def cta_band(h2, root, label="Book a consultation", href=None):
     return f"""<section class="cta-band"><div class="wrap cta-band__in"><h2>{h2}</h2>
-  <a class="btn btn--light" href="{href or root + 'book.html'}">{label} {AR}</a></div></section>"""
+  <a class="btn btn--light" href="{href or root + 'book/'}">{label} {AR}</a></div></section>"""
 
 
 def inner_hero(eyebrow, h1, lede="", cta=""):
@@ -388,7 +398,7 @@ def build_home():
     n = N_AREAS
 
     caps = "".join(
-        f"""<article class="cap"><span class="cap__n">{i:02d}</span><h3><a href="capabilities.html#{c['slug']}">{esc(c['name'])}</a></h3>
+        f"""<article class="cap"><span class="cap__n">{i:02d}</span><h3><a href="capabilities/#{c['slug']}">{esc(c['name'])}</a></h3>
         <p>{esc(' · '.join(x['name'] for x in C.AREAS if x['cluster'] == c['slug']))}</p><span class="link" aria-hidden="true">Explore {AR}</span></article>"""
         for i, c in enumerate(C.CLUSTERS, 1))
 
@@ -402,8 +412,8 @@ def build_home():
     talk = (f'Prefer to talk first? <a class="u" href="{wa}">WhatsApp us</a> or <a class="u" href="{tel_href()}">call {esc(CFG["phone"])}</a>.'
             if wa else f'Prefer to talk first? <a class="u" href="{tel_href()}">Call {esc(CFG["phone"])}</a>.')
 
-    sectors = "".join(f'<li><a href="sectors.html#{slugify(s)}">{esc(s)} {AR}</a></li>' for s in C.SECTORS_HOME)
-    sectors += f'<li><a href="sectors.html">More sectors {AR}</a></li>'
+    sectors = "".join(f'<li><a href="sectors/#{slugify(s)}">{esc(s)} {AR}</a></li>' for s in C.SECTORS_HOME)
+    sectors += f'<li><a href="sectors/">More sectors {AR}</a></li>'
 
     people = ""
     for slug in C.PEOPLE_HOME:
@@ -416,10 +426,10 @@ def build_home():
   <div class="hero__bg" style="background-image:url({hero})"></div>
   {logo(root, 'hero__logo hero__reveal', link=False)}
   <div class="hero__inner"><h1 class="hero__reveal">Empowering Ambition, Leading Change.</h1>
-    <a class="btn btn--light hero__reveal" href="people.html">Meet our people</a></div>
+    <a class="btn btn--light hero__reveal" href="people/">Meet our people</a></div>
 </section>
 <section class="section" id="services"><div class="wrap">
-  {sec_head('Services', 'With you in the moments that matter.', (f'All {n} services', 'capabilities.html'))}
+  {sec_head('Services', 'With you in the moments that matter.', (f'All {n} services', 'capabilities/'))}
   <div class="cap-grid">{caps}</div>
 </div></section>
 
@@ -427,7 +437,7 @@ def build_home():
   <div class="sec-head"><div><span class="eyebrow">How it works</span><h2 class="h2">Getting advice is simple.</h2></div>
     <p class="how__aside">Send your booking request by email and we will confirm your time at our Nakasero office.</p></div>
   <ol class="steps">{steps_html}</ol>
-  <div class="how__cta"><a class="btn btn--primary" href="book.html">Book a consultation {AR}</a><p>{talk}</p></div>
+  <div class="how__cta"><a class="btn btn--primary" href="book/">Book a consultation {AR}</a><p>{talk}</p></div>
 </div></section>
 
 <section class="section section--navy" id="sectors"><div class="wrap sectors">
@@ -436,7 +446,7 @@ def build_home():
 </div></section>
 
 <section class="section" id="people"><div class="wrap">
-  {sec_head('People', 'Working with you, shoulder to shoulder.', ('All advocates', 'people.html'))}
+  {sec_head('People', 'Working with you, shoulder to shoulder.', ('All advocates', 'people/'))}
   <div class="people-grid">{people}</div>
 </div></section>
 
@@ -445,13 +455,13 @@ def build_home():
   <div class="where__col"><h3>Kampala office</h3><address><p>{addr}</p></address><p>Mon–Fri {ph('office_hours', '[office hours]')}</p>
     <a class="link" href="{MAPS_URL}" rel="noopener">Get directions {AR}</a></div>
   <div class="where__col"><h3>Book by email</h3><p>Send a consultation request by email and we will confirm your appointment at our Nakasero office.</p>
-    <a class="link" href="book.html">Book a consultation {AR}</a></div>
+    <a class="link" href="book/">Book a consultation {AR}</a></div>
 </div></section>
 
 <section class="careers" id="careers"><div class="careers__bg" style="background-image:url({hero})"></div>
   <div class="wrap careers__inner"><div><span class="eyebrow" style="color:#dbe6f2">Careers</span><h2>Build your career with us.</h2>
     <p>Career and internship opportunities at {NAME}.</p></div>
-    <a class="btn btn--light" href="careers.html">Join us {AR}</a></div></section>
+    <a class="btn btn--light" href="careers/">Join us {AR}</a></div></section>
 {newsletter(root)}
 </main>
 {footer(root)}"""
@@ -464,31 +474,32 @@ def build_home():
          "Heartland Advocates is a forward-thinking Ugandan law firm in Nakasero, Kampala. Empowering Ambition, Leading Change. Book a consultation with an advocate at our Nakasero office.",
          body, active="", home=True,
          head_extra=f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
-    SEARCH.append(dict(t="Home", u="index.html", k="home heartland advocates uganda law firm", ty="Page"))
+    SEARCH.append(dict(t="Home", u="", k="home heartland advocates uganda law firm", ty="Page"))
 
 
 def build_capabilities_index():
+    root = "../"
     out = ""
     for c in C.CLUSTERS:
         areas = [a for a in C.AREAS if a["cluster"] == c["slug"]]
-        rows = "".join(f"""<a href="capabilities/{a['slug']}.html"><span class="cap__n">{i:02d}</span><strong>{esc(a['name'])}</strong>{AR}<span>{esc(a['short'])}</span></a>"""
+        rows = "".join(f"""<a href="{a['slug']}/"><span class="cap__n">{i:02d}</span><strong>{esc(a['name'])}</strong>{AR}<span>{esc(a['short'])}</span></a>"""
                        for i, a in enumerate(areas, 1))
         out += f'<section class="cluster" id="{c["slug"]}"><div class="cluster__head"><h2>{esc(c["name"])}</h2></div><div class="area-list">{rows}</div></section>'
     body = f"""<main id="main">
 {inner_hero('Services', 'With you in the moments that matter.', f'{N_AREAS} services in {N_CATS} categories, from corporate and financial advisory to the personal matters that need a steady hand.')}
 <section class="section section--page"><div class="wrap">{out}</div></section>
-{cta_band('Not sure which service fits? Tell us and we will route you.', '')}
+{cta_band('Not sure which service fits? Tell us and we will route you.', root)}
 </main>
-{newsletter('')}{footer('')}"""
-    page("capabilities.html", "Services", f"{N_AREAS} legal services in {N_CATS} categories at Heartland Advocates, from corporate and financial advisory and dispute resolution to tax, technology, intellectual property and employment.", body, active="capabilities")
-    SEARCH.append(dict(t="Services", u="capabilities.html", k="services practice areas capabilities legal", ty="Page"))
+{newsletter(root)}{footer(root)}"""
+    page("capabilities/index.html", "Services", f"{N_AREAS} legal services in {N_CATS} categories at Heartland Advocates, from corporate and financial advisory and dispute resolution to tax, technology, intellectual property and employment.", body, active="capabilities")
+    SEARCH.append(dict(t="Services", u="capabilities/", k="services practice areas capabilities legal", ty="Page"))
 
 
 def build_practice(a):
-    root = "../"
+    root = "../../"
     adj = ADJ[a["slug"]]
     lead = PEOPLE.get(a["lead"]) if a["lead"] else None
-    book = f"{root}book.html?area={a['slug']}" + (f"&advocate={lead['slug']}" if lead else "")
+    book = f"{root}book/?area={a['slug']}" + (f"&advocate={lead['slug']}" if lead else "")
     wa = wa_url(f"Hello Heartland Advocates, I have a question about {a['name'].lower()}.")
     sub = [("Overview", "overview"), ("What we help with", "services")] + ([("Who leads it", "lead")] if lead else []) + [("How it works", "how"), ("FAQs", "faqs")]
 
@@ -502,7 +513,7 @@ def build_practice(a):
 
     siblings = [x for x in C.AREAS if x["slug"] != a["slug"]]
     siblings.sort(key=lambda x: (x["cluster"] != a["cluster"], 0))
-    other = "".join(f'<a href="{x["slug"]}.html">{esc(x["name"])}{AR}</a>' for x in siblings[:7])
+    other = "".join(f'<a href="../{x["slug"]}/">{esc(x["name"])}{AR}</a>' for x in siblings[:7])
     steps = [("Choose a time", "Pick an advocate and a preferred time at our Nakasero office. Takes about two minutes."),
              ("Send by email", "Send your booking request by email and we will confirm your appointment."),
              ("Meet at our office", "Meet your advocate in Nakasero to discuss your matter and next steps.")]
@@ -514,7 +525,7 @@ def build_practice(a):
     wa_btns = f'<div class="talk__row"><a class="btn btn--outline" href="{tel_href()}">Call</a><a class="btn btn--outline" href="{wa}">WhatsApp</a></div>' if wa else \
         f'<div class="talk__row" style="grid-template-columns:1fr"><a class="btn btn--outline" href="{tel_href()}">Call {esc(CFG["phone"])}</a></div>'
     hero_cta = f'<div class="page-hero__cta"><a class="btn btn--light" href="{book}">Book a {adj} consultation {AR}</a>' + \
-               (f'<a class="link link--light" href="{wa}">Ask a question on WhatsApp</a>' if wa else f'<a class="link link--light" href="{root}contact.html">Ask a question</a>') + "</div>"
+               (f'<a class="link link--light" href="{wa}">Ask a question on WhatsApp</a>' if wa else f'<a class="link link--light" href="{root}contact/">Ask a question</a>') + "</div>"
 
     body = f"""<main id="main">
 <section class="page-hero"><div class="wrap">
@@ -533,13 +544,13 @@ def build_practice(a):
 <aside class="aside" aria-label="Book and related areas">
   <div class="talk"><h2>Talk to a {esc(adj)} advocate</h2><p>Book by email any time. We confirm your appointment by email.</p>
     <a class="btn btn--primary" href="{book}">Book a consultation</a>{wa_btns}<span class="small">What you share with us is confidential.</span></div>
-  <div class="other"><h3>Other services</h3>{other}<a class="link link--plain more" href="{root}capabilities.html">All {N_AREAS} services {AR}</a></div>
+  <div class="other"><h3>Other services</h3>{other}<a class="link link--plain more" href="{root}capabilities/">All {N_AREAS} services {AR}</a></div>
 </aside></div>
 {cta_band(f'Ready to discuss your {esc(adj)} matter?', root)}
 </main>
 {mini_foot()}"""
-    page(f"capabilities/{a['slug']}.html", a["name"], a["intro"], body, active="capabilities")
-    SEARCH.append(dict(t=a["name"], u=f"capabilities/{a['slug']}.html", k=a["kw"] + " " + a["short"], ty="Service"))
+    page(f"capabilities/{a['slug']}/index.html", a["name"], a["intro"], body, active="capabilities")
+    SEARCH.append(dict(t=a["name"], u=f"capabilities/{a['slug']}/", k=a["kw"] + " " + a["short"], ty="Service"))
 
 
 def bio_text(p):
@@ -555,7 +566,7 @@ def bio_text(p):
 
 
 def build_people():
-    root = ""
+    root = "../"
 
     def card(p, opener):
         return person_circle(p, "open" if opener else "static", with_id=True)
@@ -578,7 +589,7 @@ def build_people():
             contact.append(f'<a href="tel:{re.sub(r"[^\d+]", "", p["phone"])}">{esc(p["phone"])}</a>')
         if p.get("email"):
             contact.append(f'<a href="mailto:{esc(p["email"])}">{esc(p["email"])}</a>')
-        cta = f'<a class="btn btn--primary" href="book.html?advocate={p["slug"]}">Book with {esc(p["name"].split()[0])} {AR}</a>' if p in C.PARTNERS else ""
+        cta = f'<a class="btn btn--primary" href="{root}book/?advocate={p["slug"]}">Book with {esc(p["name"].split()[0])} {AR}</a>' if p in C.PARTNERS else ""
         focus = f" · {esc(p['focus'])}" if p.get("focus") else ""
         dialogs += f"""<dialog class="bio" id="bio-{p['slug']}" aria-labelledby="bio-{p['slug']}-h"><div class="bio__in">{photo}<div class="bio__body">
         <button class="bio__close" type="button" data-close aria-label="Close">{CLOSE_I}</button>
@@ -591,33 +602,35 @@ def build_people():
 <section class="section section--page" style="padding-top:0"><div class="wrap">
   <div class="people-intro"><div><h2 class="h2" style="font-size:clamp(1.9rem,3.2vw,2.8rem)">We don’t just advise. We collaborate.</h2>
     <p style="margin-top:20px;color:var(--muted)">We partner with our clients to unlock opportunities, manage risk, and navigate change with clarity and confidence.</p>
-    <a class="link" href="about.html" style="margin-top:12px">About the firm {AR}</a></div>
-    <img src="images/group/team-group.webp" alt="The Heartland Advocates team seated and standing in the Nakasero office" width="2400" height="1600"></div>
+    <a class="link" href="{root}about/" style="margin-top:12px">About the firm {AR}</a></div>
+    <img src="{root}images/group/team-group.webp" alt="The Heartland Advocates team seated and standing in the Nakasero office" width="2400" height="1600"></div>
   {partners}{assoc}{support}
 </div></section>
 {cta_band('Ready to speak to an advocate?', root)}
 </main>
 {dialogs}
 {footer(root)}"""
-    page("people.html", "People", "Meet the partners, associates and team at Heartland Advocates in Nakasero, Kampala.", body, active="people")
-    SEARCH.append(dict(t="People", u="people.html", k="team partners advocates associates", ty="Page"))
+    page("people/index.html", "People", "Meet the partners, associates and team at Heartland Advocates in Nakasero, Kampala.", body, active="people")
+    SEARCH.append(dict(t="People", u="people/", k="team partners advocates associates", ty="Page"))
     for p in C.PARTNERS:
-        SEARCH.append(dict(t=p["name"], u=f"people.html#{p['slug']}", k=p["role"] + " " + p["focus"], ty="Partner"))
+        SEARCH.append(dict(t=p["name"], u=f"people/#{p['slug']}", k=p["role"] + " " + p["focus"], ty="Partner"))
 
 
 def build_sectors():
-    rows = "".join(f'<a id="{slugify(s)}" href="contact.html?topic={quote("Sector: " + s)}"><span>{esc(s)}</span><small>Ask about this sector {AR}</small></a>' for s in C.SECTORS)
+    root = "../"
+    rows = "".join(f'<a id="{slugify(s)}" href="{root}contact/?topic={quote("Sector: " + s)}"><span>{esc(s)}</span><small>Ask about this sector {AR}</small></a>' for s in C.SECTORS)
     body = f"""<main id="main">
 {inner_hero('Sectors', 'Fluent in your world.', 'Sector knowledge behind every matter, from farm to port to boardroom.')}
 <section class="section"><div class="wrap"><div class="sector-rows">{rows}</div></div></section>
-{cta_band('Working in one of these sectors?', '')}
+{cta_band('Working in one of these sectors?', root)}
 </main>
-{footer('')}"""
-    page("sectors.html", "Sectors", "Sector knowledge behind every matter: agriculture, energy, hospitality, technology, financial services and more.", body, active="sectors")
-    SEARCH.append(dict(t="Sectors", u="sectors.html", k=" ".join(C.SECTORS), ty="Page"))
+{footer(root)}"""
+    page("sectors/index.html", "Sectors", "Sector knowledge behind every matter: agriculture, energy, hospitality, technology, financial services and more.", body, active="sectors")
+    SEARCH.append(dict(t="Sectors", u="sectors/", k=" ".join(C.SECTORS), ty="Page"))
 
 
 def build_insights():
+    root = "../"
     posts = ""
     for a in sorted(C.ARTICLES, key=lambda x: x["iso"], reverse=True):
         who, area = PEOPLE.get(a["author"]), C.AREA_BY_SLUG.get(a.get("area"))
@@ -626,21 +639,21 @@ def build_insights():
         w, h = a["cover_size"]
         by = ""
         if who:
-            by = f'By <a href="people.html#{who["slug"]}">{esc(who["name"])}</a>'
+            by = f'By <a href="{root}people/#{who["slug"]}">{esc(who["name"])}</a>'
         if area:
-            by += (" · " if by else "") + f'<a href="capabilities/{area["slug"]}.html">{esc(area["name"])}</a>'
+            by += (" · " if by else "") + f'<a href="{root}capabilities/{area["slug"]}/">{esc(area["name"])}</a>'
         elif cat:
-            by += (" · " if by else "") + f'<a href="capabilities.html#{cat["slug"]}">{esc(cat["name"])}</a>'
+            by += (" · " if by else "") + f'<a href="{root}capabilities/#{cat["slug"]}">{esc(cat["name"])}</a>'
         pdf = esc(a["pdf"])
         posts += f"""<article class="post" id="{a['slug']}">
-  <a class="post__cover" href="{pdf}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{esc(a['cover'])}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async"></a>
+  <a class="post__cover" href="{root}{pdf}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{root}{esc(a['cover'])}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async"></a>
   <div class="post__body"><div class="insight__meta"><span>{esc(a['kind'])}</span><time datetime="{a['iso']}">{esc(a['date'])}</time></div>
-    <h2 class="post__title"><a href="{pdf}" target="_blank" rel="noopener">{esc(a['title'])}</a></h2>
+    <h2 class="post__title"><a href="{root}{pdf}" target="_blank" rel="noopener">{esc(a['title'])}</a></h2>
     <p class="post__summary">{esc(a['summary'])}</p>
     <p class="post__by">{by}</p>
-    <a class="link" href="{pdf}" target="_blank" rel="noopener">Read the article {AR}</a><span class="post__file">PDF · {a['pages']} pages · {mb:.1f} MB</span></div>
+    <a class="link" href="{root}{pdf}" target="_blank" rel="noopener">Read the article {AR}</a><span class="post__file">PDF · {a['pages']} pages · {mb:.1f} MB</span></div>
 </article>"""
-        SEARCH.append(dict(t=a["title"], u=f"insights.html#{a['slug']}", k=f"{a['summary']} {area['name'] if area else cat['name'] if cat else ''}", ty="Article"))
+        SEARCH.append(dict(t=a["title"], u=f"insights/#{a['slug']}", k=f"{a['summary']} {area['name'] if area else cat['name'] if cat else ''}", ty="Article"))
     if posts:
         main = f'<section class="section"><div class="wrap"><div class="post-list">{posts}</div></div></section>'
     else:
@@ -649,14 +662,15 @@ def build_insights():
     body = f"""<main id="main">
 {inner_hero('Insights', 'Latest thinking.', 'New laws, regulations and commentary from our advocates.')}
 {main}
-{newsletter('')}
+{newsletter(root)}
 </main>
-{footer('')}"""
-    page("insights.html", "Insights", "Legal updates and commentary from the advocates at Heartland Advocates.", body, active="insights")
-    SEARCH.append(dict(t="Insights", u="insights.html", k="news articles legal updates", ty="Page"))
+{footer(root)}"""
+    page("insights/index.html", "Insights", "Legal updates and commentary from the advocates at Heartland Advocates.", body, active="insights")
+    SEARCH.append(dict(t="Insights", u="insights/", k="news articles legal updates", ty="Page"))
 
 
 def build_about():
+    root = "../"
     vals = "".join(f'<div class="value"><h3>{t}</h3><p>{esc(d)}</p></div>' for t, d in C.VALUES)
     body = f"""<main id="main">
 {inner_hero('About', CFG['tagline'], 'A forward-thinking Ugandan law firm, bold, agile and deeply informed by legal expertise.')}
@@ -666,19 +680,20 @@ def build_about():
   <p>We work with visionary entrepreneurs, companies, and organisations tackling complex legal, commercial, and societal challenges. We don’t just advise, we collaborate. We partner with our clients to unlock opportunities, manage risk, and navigate change with clarity and confidence.</p>
   <p>At the heart of our practice is a commitment to fostering enduring relationships built on trust, integrity, and a shared purpose.</p></div>
 </div></section>
-<section class="section section--band" style="padding-block:0"><div class="wrap" style="padding-block:clamp(40px,5vw,72px)"><img src="images/group/team-group.webp" alt="The Heartland Advocates team" width="2400" height="1600" style="width:100%;height:auto;max-height:560px;object-fit:cover;object-position:50% 30%" loading="lazy"></div></section>
+<section class="section section--band" style="padding-block:0"><div class="wrap" style="padding-block:clamp(40px,5vw,72px)"><img src="{root}images/group/team-group.webp" alt="The Heartland Advocates team" width="2400" height="1600" style="width:100%;height:auto;max-height:560px;object-fit:cover;object-position:50% 30%" loading="lazy"></div></section>
 <section class="section"><div class="wrap"><div class="statement">
   <div><h3>A vision of excellence</h3><p>To be Africa’s leading firm in providing excellent, innovative, and impactful legal services.</p></div>
   <div><h3>A mission to serve</h3><p>To empower our clients to thrive in an evolving legal and business landscape.</p></div></div></div></section>
 <section class="section section--page"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">Our core values</span><h2 class="h2">Values that shape our culture.</h2></div></div><div class="values">{vals}</div></div></section>
-{cta_band('Meet the people behind the firm.', '', 'Our people', 'people.html')}
+{cta_band('Meet the people behind the firm.', root, 'Our people', f'{root}people/')}
 </main>
-{footer('')}"""
-    page("about.html", "About", "Heartland Advocates is a forward-thinking Ugandan law firm. Our vision, mission and the values that shape how we work.", body, active="about")
-    SEARCH.append(dict(t="About", u="about.html", k="who we are vision mission values", ty="Page"))
+{footer(root)}"""
+    page("about/index.html", "About", "Heartland Advocates is a forward-thinking Ugandan law firm. Our vision, mission and the values that shape how we work.", body, active="about")
+    SEARCH.append(dict(t="About", u="about/", k="who we are vision mission values", ty="Page"))
 
 
 def build_contact():
+    root = "../"
     wa = wa_url()
     rows = f"""<div><dt>Office</dt><dd>{'<br>'.join(esc(l) for l in CFG['address_lines'])}<br><span style="font-weight:300;color:var(--muted);font-size:.9375rem">{esc(CFG['po_box'])}</span><br>
       <a href="{MAPS_URL}" rel="noopener" class="u" style="font-size:.9375rem">Get directions</a></dd></div>
@@ -687,7 +702,7 @@ def build_contact():
     <div><dt>Email</dt><dd><a href="mailto:{esc(CFG['email'])}">{esc(CFG['email'])}</a></dd></div>
     <div><dt>Hours</dt><dd>Mon–Fri {ph('office_hours', '[office hours]')}</dd></div>"""
     body = f"""<main id="main">
-{inner_hero('Contact', 'In Nakasero, or wherever you are.', 'Visit us, call, or send a message. For advice on a specific matter, book a consultation.', f'<div class="page-hero__cta"><a class="btn btn--light" href="book.html">Book a consultation {AR}</a></div>')}
+{inner_hero('Contact', 'In Nakasero, or wherever you are.', 'Visit us, call, or send a message. For advice on a specific matter, book a consultation.', f'<div class="page-hero__cta"><a class="btn btn--light" href="{root}book/">Book a consultation {AR}</a></div>')}
 <div class="wrap contact-grid">
   <dl class="contact-list">{rows}</dl>
   <div><h2 class="h3" style="margin-bottom:24px">Send us a message</h2>
@@ -702,25 +717,26 @@ def build_contact():
   </form></div>
 </div>
 </main>
-{footer('')}"""
-    page("contact.html", "Contact", "Heartland Advocates, 5th Floor, Afri Courts, 69 Buganda Road, Nakasero, Kampala. Call, email or book a consultation.", body, active="contact")
-    SEARCH.append(dict(t="Contact", u="contact.html", k="address phone email map directions", ty="Page"))
+{footer(root)}"""
+    page("contact/index.html", "Contact", "Heartland Advocates, 5th Floor, Afri Courts, 69 Buganda Road, Nakasero, Kampala. Call, email or book a consultation.", body, active="contact")
+    SEARCH.append(dict(t="Contact", u="contact/", k="address phone email map directions", ty="Page"))
 
 
 def build_careers():
+    root = "../"
     body = f"""<main id="main">
 {inner_hero('Careers', 'Build your career with us.', f'Career and internship opportunities at {NAME}.')}
 <section class="section"><div class="wrap"><div class="empty"><h2>Join the team.</h2>
   <p>We are always glad to hear from capable, curious people. Send your CV and a short cover note and tell us what you would like to work on.</p>
   <a class="btn btn--primary" href="mailto:{esc(CFG['email'])}?subject={quote('Career or internship enquiry')}">Email your CV {AR}</a></div></div></section>
 </main>
-{footer('')}"""
-    page("careers.html", "Careers", "Career and internship opportunities at Heartland Advocates.", body, active="careers")
-    SEARCH.append(dict(t="Careers", u="careers.html", k="jobs internship work join", ty="Page"))
+{footer(root)}"""
+    page("careers/index.html", "Careers", "Career and internship opportunities at Heartland Advocates.", body, active="careers")
+    SEARCH.append(dict(t="Careers", u="careers/", k="jobs internship work join", ty="Page"))
 
 
 def build_book():
-    root = ""
+    root = "../"
     groups = ""
     for c in C.CLUSTERS:
         tiles = "".join(f'<label class="tile"><input type="radio" name="area" value="{a["slug"]}"><span>{esc(a["name"])}</span><i></i></label>'
@@ -730,7 +746,7 @@ def build_book():
 
     adv = '<label class="tile tile--adv"><input type="radio" name="advocate" value="any" checked><div class="mono" aria-hidden="true">·</div><span>First available<small>We will match you</small></span><i></i></label>'
     for p in C.PARTNERS:
-        adv += f'<label class="tile tile--adv"><input type="radio" name="advocate" value="{p["slug"]}"><img src="images/team/card/{p["slug"]}.webp" alt="" width="44" height="44"><span>{esc(p["name"])}<small>{esc(p["role"])}</small></span><i></i></label>'
+        adv += f'<label class="tile tile--adv"><input type="radio" name="advocate" value="{p["slug"]}"><img src="{root}images/team/card/{p["slug"]}.webp" alt="" width="44" height="44"><span>{esc(p["name"])}<small>{esc(p["role"])}</small></span><i></i></label>'
 
     pay = f'<div class="notice"><strong>Booking by email.</strong>Submitting opens your email app with your consultation request addressed to {esc(CFG["email"])}. Send the email and we will confirm your appointment by email.</div>'
     cancel = ph("cancellation_terms", "[Cancellation and rescheduling terms]")
@@ -778,12 +794,12 @@ def build_book():
   </div>
 </div></main>
 {mini_foot()}"""
-    page("book.html", "Book a consultation", "Book a consultation with an advocate at Heartland Advocates. Choose a service, pick a time and send your booking request by email to meet at our Nakasero office.", body, chrome=False, reveal=False)
+    page("book/index.html", "Book a consultation", "Book a consultation with an advocate at Heartland Advocates. Choose a service, pick a time and send your booking request by email to meet at our Nakasero office.", body, chrome=False, reveal=False)
     # chrome=False skips overlays; booking has its own slim header, no search/menu needed
 
 
 def build_404():
-    body = f"""<main id="main">{inner_hero('Error 404', 'We can’t find that page.', 'The link may be out of date. Try one of these instead.', f'<div class="page-hero__cta"><a class="btn btn--light" href="@@ROOT@@index.html">Back to home</a><a class="link link--light" href="@@ROOT@@capabilities.html">Services</a></div>')}</main>
+    body = f"""<main id="main">{inner_hero('Error 404', 'We can’t find that page.', 'The link may be out of date. Try one of these instead.', f'<div class="page-hero__cta"><a class="btn btn--light" href="@@ROOT@@">Back to home</a><a class="link link--light" href="@@ROOT@@capabilities/">Services</a></div>')}</main>
 {footer(SITE_BASE)}"""
     page("404.html", "Page not found", "Page not found.", body, noindex=True, root=SITE_BASE)
 
@@ -805,7 +821,7 @@ def write_data():
 
 def write_seo(paths):
     base = CFG["site_url"].rstrip("/")
-    urls = "".join(f"<url><loc>{base}/{'' if p == 'index.html' else p}</loc></url>" for p in sorted(paths) if p not in ("404.html", "book.html"))
+    urls = "".join(f"<url><loc>{base}/{page_url_path(p)}</loc></url>" for p in sorted(paths) if p not in ("404.html", "book/index.html"))
     (SITE / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
 
@@ -813,15 +829,22 @@ def write_seo(paths):
 def main():
     SITE.mkdir(exist_ok=True)
     (SITE / "assets/js").mkdir(parents=True, exist_ok=True)
-    # clear previously generated html so renamed/removed pages don't linger
-    for f in list(SITE.glob("*.html")) + list((SITE / "capabilities").glob("*.html")):
+    # clear previously generated html and page directories so renamed/removed pages don't linger
+    for f in list(SITE.glob("*.html")):
         f.unlink()
+    for d in GEN_DIRS:
+        target = SITE / d
+        if target.exists():
+            shutil.rmtree(target)
     build_home(); build_capabilities_index()
     for a in C.AREAS:
         build_practice(a)
     build_people(); build_sectors(); build_insights(); build_about(); build_contact(); build_careers(); build_book(); build_404()
     write_data()
-    pages = [str(p.relative_to(SITE)) for p in sorted(list(SITE.glob("*.html")) + list((SITE / "capabilities").glob("*.html")))]
+    built = list(SITE.glob("*.html"))
+    for d in GEN_DIRS:
+        built.extend((SITE / d).rglob("*.html"))
+    pages = [str(p.relative_to(SITE)) for p in sorted(built)]
     write_seo(pages)
     print(f"Built {len(pages)} pages into the repository root")
     if UNSET:

@@ -36,7 +36,12 @@ class P(HTMLParser):
             pass
 
 
-pages = {p: P() for p in sorted(list(SITE.glob("*.html")) + list((SITE / "capabilities").glob("*.html")))}
+GEN_DIRS = ("about", "book", "capabilities", "careers", "contact", "insights", "people", "sectors")
+html_files = list(SITE.glob("*.html"))
+for d in GEN_DIRS:
+    if (SITE / d).is_dir():
+        html_files.extend((SITE / d).rglob("*.html"))
+pages = {p.resolve(): P() for p in sorted(html_files)}
 for p, parser in pages.items():
     parser.feed(p.read_text(encoding="utf-8"))
 
@@ -62,6 +67,8 @@ for p, parser in pages.items():
             target = (SITE / unquote(u.path)[len(BASE):]).resolve()
         else:
             target = p if (not u.path) else (p.parent / unquote(u.path)).resolve()
+        if target.is_dir():
+            target = (target / "index.html").resolve()
         if not target.exists():
             print(f"{rel}: broken {tag} -> {href}"); problems += 1
             continue

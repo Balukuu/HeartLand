@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_ZIP = ROOT / "heartland-cpanel.zip"
 REQUIRED_ROOT_FILES = [".htaccess", "index.html", "404.html", "robots.txt", "sitemap.xml"]
-DEPLOY_DIRS = ["capabilities", "assets", "images", "articles"]
+DEPLOY_DIRS = ["about", "book", "capabilities", "careers", "contact", "insights", "people", "sectors", "assets", "images", "articles"]
 SKIP_NAMES = {".DS_Store", "__MACOSX", "__pycache__"}
 
 

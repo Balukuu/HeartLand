@@ -6,7 +6,7 @@
   const cfg = HL.cfg || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const ROOT = (($('link[rel="stylesheet"]') || {}).getAttribute?.('href') || '').replace('assets/css/site.css', '');
+  const ROOT = (($('link[rel="stylesheet"]') || {}).getAttribute?.('href') || '').replace(/assets\/css\/site\.css.*$/, '');
 
   /* tiny DOM builder: h('a', {href}, 'text', child) — text is always set as text, never as HTML */
   const h = (tag, attrs = {}, ...kids) => {
@@ -186,7 +186,7 @@
                  : HL.search.filter(i => i.ty === 'Service' || i.ty === 'Page')).slice(0, 8);
       sel = shown.length && q ? 0 : -1;
       list.replaceChildren(...(shown.length
-        ? shown.map((it, i) => h('a', { href: ROOT + it.u, role: 'option', 'aria-selected': String(i === sel) }, h('span', {}, it.t), h('small', {}, it.ty)))
+        ? shown.map((it, i) => h('a', { href: (ROOT + it.u) || './', role: 'option', 'aria-selected': String(i === sel) }, h('span', {}, it.t), h('small', {}, it.ty)))
         : [h('p', { class: 'search__empty' }, 'No matches. Try a service such as “tax” or a name.')]));
     };
     const mark = () => $$('a', list).forEach((a, i) => a.setAttribute('aria-selected', String(i === sel)));
@@ -195,7 +195,7 @@
     input.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(shown.length - 1, sel + 1); mark(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); mark(); }
-      else if (e.key === 'Enter') { const t = shown[Math.max(sel, 0)]; if (t) { e.preventDefault(); location.href = ROOT + t.u; } }
+      else if (e.key === 'Enter') { const t = shown[Math.max(sel, 0)]; if (t) { e.preventDefault(); location.href = (ROOT + t.u) || './'; } }
     });
     document.addEventListener('keydown', e => {
       if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName) && !$$('dialog[open]').length) {
