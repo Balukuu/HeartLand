@@ -245,12 +245,11 @@
   const form = $('[data-book]');
   if (!form) return;
 
-  const STEPS = ['Choose a service', 'Advocate & time', 'Your details', 'Review & pay'];
+  const STEPS = ['Choose a service', 'Advocate & time', 'Your details', 'Review & send'];
   const areaBySlug = Object.fromEntries(HL.areas.map(a => [a.slug, a]));
   const advBySlug = Object.fromEntries(HL.advocates.map(a => [a.slug, a]));
-  const S = { step: 1, area: null, advocate: 'any', touchedAdvocate: false, meeting: 'Video call', date: null, time: null };
+  const S = { step: 1, area: null, advocate: 'any', touchedAdvocate: false, meeting: 'Nakasero office', date: null, time: null };
   const q = new URLSearchParams(location.search);
-  const feeText = cfg.fee || 'UGX [amount]';
 
   const sections = Object.fromEntries($$('[data-step]', form).map(s => [s.dataset.step, s]));
   const backBtn = $('[data-back]', form), nextBtn = $('[data-next]', form);
@@ -343,7 +342,7 @@
     $('[data-step-n]', form).textContent = n;
     $('[data-step-name]', form).textContent = STEPS[n - 1];
     backBtn.hidden = n < 2; nextBtn.hidden = false;
-    nextBtn.textContent = n === 4 ? (cfg.gateway ? 'Pay ' + feeText : 'Send booking request') : 'Continue';
+    nextBtn.textContent = n === 4 ? 'Send by email' : 'Continue';
     if (n === 2 && !S.touchedAdvocate) {                       // default to the lead advocate for the chosen area
       const lead = areaBySlug[S.area]?.lead;
       if (lead && advBySlug[lead]) { S.advocate = lead; form.querySelector(`input[name="advocate"][value="${lead}"]`).checked = true; }
@@ -373,7 +372,7 @@
   function update() {
     const set = (k, v, empty) => { const el = sum(k); el.textContent = v || empty; el.classList.toggle('is-empty', !v); };
     set('area', areaName(), 'Not chosen yet'); set('advocate', advName(), 'First available'); set('when', whenText(), 'Not chosen yet');
-    sum('meeting').textContent = S.meeting;
+    const m = sum('meeting'); if (m) m.textContent = S.meeting;
   }
 
   /* ---- review & submit */
@@ -381,61 +380,40 @@
   function renderReview() {
     const d = details(), dl = $('[data-review]', form);
     const row = (k, v, step) => h('div', {}, h('dt', {}, k), h('dd', {}, v), step ? h('button', { type: 'button', onclick: () => go(step) }, 'Edit') : h('span'));
-    dl.replaceChildren(row('Service', areaName(), 1), row('Advocate', advName(), 2), row('When', whenText() + ' (EAT)', 2), row('Meeting', S.meeting, 2),
-      row('Name', d.name, 3), row('Email', d.email, 3), row('Phone', d.phone, 3), d.company && row('Company', d.company, 3), d.note && row('Notes', d.note, 3),
-      row('Consultation fee', feeText));
+    dl.replaceChildren(row('Service', areaName(), 1), row('Advocate', advName(), 2), row('When', whenText() + ' (EAT)', 2), row('Location', S.meeting),
+      row('Name', d.name, 3), row('Email', d.email, 3), row('Phone', d.phone, 3), d.company && row('Company', d.company, 3), d.note && row('Notes', d.note, 3));
   }
   const message = (b) => [
     `New consultation request (${b.ref})`, '',
-    `Service: ${b.area}`, `Advocate: ${b.advocate}`, `When: ${b.when} (East Africa Time)`, `Meeting: ${b.meeting}`, '',
+    `Service: ${b.area}`, `Advocate: ${b.advocate}`, `When: ${b.when} (East Africa Time)`, `Location: ${b.meeting}`, '',
     `Name: ${b.name}`, `Email: ${b.email}`, `Phone: ${b.phone}`,
     b.company ? `Company: ${b.company}` : null, b.note ? `Notes: ${b.note}` : null,
   ].filter(x => x !== null).join('\n');
 
-  async function submit() {
+  function submit() {
     const d = details();
     const booking = { ref: 'HA-' + Math.random().toString(36).slice(2, 8).toUpperCase(), area: areaName(), areaSlug: S.area, advocate: advName(),
-      when: whenText(), date: S.date, time: S.time, meeting: S.meeting, ...d, fee: feeText, page: location.href };
-    nextBtn.disabled = true; const label = nextBtn.textContent; nextBtn.textContent = 'Sending…';
-    try {
-      // Payment hook: when payment_gateway is set in tools/config.json, define window.HLPay.start(booking) -> Promise<{ok:boolean}> (MTN MoMo / Airtel Money / card).
-      if (cfg.gateway && window.HLPay?.start) {
-        const r = await window.HLPay.start({ ...booking, method: form.elements.pay?.value });
-        if (!r?.ok) throw new Error('payment');
-        return done(booking, 'paid');
-      }
-      if (cfg.endpoint) { await send({ form: 'booking', ...booking }); return done(booking, 'sent'); }
-      done(booking, 'compose');
-    } catch {
-      nextBtn.disabled = false; nextBtn.textContent = label;
-      let e = $('[data-submit-err]', form);
-      if (!e) { e = h('p', { class: 'form-note is-err', 'data-submit-err': '', role: 'alert' }); sections[4].append(e); }
-      e.textContent = 'Sorry, that did not go through. Please try again, or call ' + cfg.phone + '.';
-    }
+      when: whenText(), date: S.date, time: S.time, meeting: S.meeting, ...d, page: location.href };
+    const text = message(booking);
+    const subject = `Consultation request ${booking.ref}: ${booking.area}`;
+    const mailto = `mailto:${cfg.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    location.href = mailto;
+    done(booking, text, mailto);
   }
 
-  function done(b, mode) {
-    const box = sections.done; nextBtn.disabled = false;
-    const text = message(b), subject = `Consultation request ${b.ref}: ${b.area}`;
-    const mailto = `mailto:${cfg.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-    const wa = cfg.whatsapp ? `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}` : null;
+  function done(b, text, mailto) {
+    const box = sections.done;
     const copy = h('button', { type: 'button', class: 'btn btn--outline', onclick: async e => { try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed'; } } }, 'Copy details');
     const tick = h('div', { class: 'tick' });
     tick.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
-    const kids = [tick];
-    if (mode === 'compose') {
-      kids.push(h('h2', { tabindex: '-1' }, 'One last step: send your request'),
-        h('p', { class: 'sub' }, 'Your request is ready, but it has not been sent yet. Send it by email' + (wa ? ' or WhatsApp' : '') + ' and we will confirm your time.'),
-        h('span', { class: 'ref' }, b.ref),
-        h('div', { class: 'actions' }, h('a', { class: 'btn btn--primary', href: mailto }, 'Send by email'), wa && h('a', { class: 'btn btn--primary', href: wa, rel: 'noopener' }, 'Send on WhatsApp'), copy),
-        h('p', { class: 'tz' }, `Prefer to talk? Call ${cfg.phone}.`));
-    } else {
-      kids.push(h('h2', { tabindex: '-1' }, mode === 'paid' ? 'Booking confirmed' : 'Request received'),
-        h('p', { class: 'sub' }, `Thank you, ${b.name.split(' ')[0]}. We will confirm ${b.when} (EAT) by email${cfg.whatsapp ? ' and WhatsApp' : ''}.`),
-        h('span', { class: 'ref' }, b.ref),
-        h('div', { class: 'actions' }, h('a', { class: 'btn btn--primary', href: ROOT + 'index.html' }, 'Back to home')));
-    }
-    box.replaceChildren(...kids.filter(Boolean));
+    box.replaceChildren(
+      tick,
+      h('h2', { tabindex: '-1' }, 'Send your booking email'),
+      h('p', { class: 'sub' }, `Your email app should open with your request addressed to ${cfg.email}. Send that email to complete your booking request.`),
+      h('span', { class: 'ref' }, b.ref),
+      h('div', { class: 'actions' }, h('a', { class: 'btn btn--primary', href: mailto }, 'Open email app'), copy),
+      h('p', { class: 'tz' }, `Prefer to talk? Call ${cfg.phone} or email ${cfg.email}.`)
+    );
     go('done', false);
     $('h2', box).focus({ preventScroll: true }); form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

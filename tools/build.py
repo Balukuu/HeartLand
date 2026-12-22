@@ -52,10 +52,6 @@ def ph(key, label, hint=None):
     return f'<span class="ph" title="Not set yet: add {key} to tools/config.json">{esc(label)}</span>'
 
 
-def fee():
-    return ph("consultation_fee", "UGX [amount]")
-
-
 def tel_href():
     return "tel:" + re.sub(r"[^\d+]", "", CFG["phone"])
 
@@ -397,9 +393,9 @@ def build_home():
         for i, c in enumerate(C.CLUSTERS, 1))
 
     steps = [("Choose your service", "Pick the service that fits, or ask us to route you.", "Or ask us to route you."),
-             ("Pick a time", "Choose an advocate and meet at our Nakasero office or by video.", "Office in Nakasero or video."),
-             ("Pay securely", "MTN MoMo, Airtel Money or card, with an instant receipt.", "MoMo, Airtel Money or card."),
-             ("Meet and follow up", "Share documents and track next steps in your client portal.", "Documents and progress in your client portal.")]
+             ("Pick a time", "Choose an advocate and a preferred time at our Nakasero office.", "Choose an advocate and time."),
+             ("Send by email", "Send your booking request by email and we will confirm your appointment.", "Send by email; we confirm."),
+             ("Meet at our office", "Meet your advocate in Nakasero to discuss your matter and next steps.", "Meet your advocate in Nakasero.")]
     steps_html = "".join(f'<li class="step"><span class="step__n">{i:02d}</span><h3>{t}</h3><p><span class="only-desktop">{d}</span><span class="only-mobile">{m}</span></p></li>'
                          for i, (t, d, m) in enumerate(steps, 1))
     wa = wa_url("Hello Heartland Advocates, I would like to talk about a consultation.")
@@ -429,7 +425,7 @@ def build_home():
 
 <section class="section section--band" id="how-it-works"><div class="wrap">
   <div class="sec-head"><div><span class="eyebrow">How it works</span><h2 class="h2">Getting advice is simple.</h2></div>
-    <p class="how__aside">One clear fee for a first consultation: <strong>{fee()}</strong>, paid online when you book.</p></div>
+    <p class="how__aside">Send your booking request by email and we will confirm your time at our Nakasero office.</p></div>
   <ol class="steps">{steps_html}</ol>
   <div class="how__cta"><a class="btn btn--primary" href="book.html">Book a consultation {AR}</a><p>{talk}</p></div>
 </div></section>
@@ -445,10 +441,10 @@ def build_home():
 </div></section>
 
 <section class="section section--band" id="contact"><div class="wrap where">
-  <div><span class="eyebrow">Where you need us</span><h2 class="h2">In Nakasero, or wherever you are.</h2></div>
+  <div><span class="eyebrow">Where you need us</span><h2 class="h2">Visit us in Nakasero.</h2></div>
   <div class="where__col"><h3>Kampala office</h3><address><p>{addr}</p></address><p>Mon–Fri {ph('office_hours', '[office hours]')}</p>
     <a class="link" href="{MAPS_URL}" rel="noopener">Get directions {AR}</a></div>
-  <div class="where__col"><h3>By video, anywhere</h3><p>Consultations online for clients across Uganda and abroad. Pay by MTN MoMo, Airtel Money or card.</p>
+  <div class="where__col"><h3>Book by email</h3><p>Send a consultation request by email and we will confirm your appointment at our Nakasero office.</p>
     <a class="link" href="book.html">Book a consultation {AR}</a></div>
 </div></section>
 
@@ -465,7 +461,7 @@ def build_home():
           "address": {"@type": "PostalAddress", "streetAddress": "5th Floor, Afri Courts, 69 Buganda Road, Nakasero",
                       "addressLocality": "Kampala", "addressCountry": "UG", "postOfficeBoxNumber": CFG["po_box"]}}
     page("index.html", f"{NAME} | {CFG['tagline']}",
-         "Heartland Advocates is a forward-thinking Ugandan law firm in Nakasero, Kampala. Empowering Ambition, Leading Change. Book a consultation with an advocate at our office or by video.",
+         "Heartland Advocates is a forward-thinking Ugandan law firm in Nakasero, Kampala. Empowering Ambition, Leading Change. Book a consultation with an advocate at our Nakasero office.",
          body, active="", home=True,
          head_extra=f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
     SEARCH.append(dict(t="Home", u="index.html", k="home heartland advocates uganda law firm", ty="Page"))
@@ -507,13 +503,12 @@ def build_practice(a):
     siblings = [x for x in C.AREAS if x["slug"] != a["slug"]]
     siblings.sort(key=lambda x: (x["cluster"] != a["cluster"], 0))
     other = "".join(f'<a href="{x["slug"]}.html">{esc(x["name"])}{AR}</a>' for x in siblings[:7])
-    steps = [("Book a time", "Pick an advocate, a time, and office or video. Takes about two minutes."),
-             ("Pay online", f"{fee()} by MoMo, Airtel Money or card. You get a receipt straight away."),
-             ("Meet and follow up", "Share documents securely before you meet and track next steps in your client portal.")]
+    steps = [("Choose a time", "Pick an advocate and a preferred time at our Nakasero office. Takes about two minutes."),
+             ("Send by email", "Send your booking request by email and we will confirm your appointment."),
+             ("Meet at our office", "Meet your advocate in Nakasero to discuss your matter and next steps.")]
     steps_html = "".join(f'<li class="step"><span class="step__n">{i:02d}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps, 1))
-    faqs = [("How do I book a consultation?", "Choose a time online, pay the consultation fee by MTN MoMo, Airtel Money or card, and we confirm by email and WhatsApp."),
-            ("Can I meet by video?", "Yes. Choose “Video call” when you book and we send you a link before the meeting."),
-            ("How much does it cost?", f"A first consultation is {fee()}. {esc(CFG['fees_note'])}"),
+    faqs = [("How do I book a consultation?", "Choose a service, an advocate and a preferred time, then send your booking request by email. We will confirm your appointment by email."),
+            ("Where do consultations take place?", "At our office on the 5th Floor, Afri Courts, 69 Buganda Road, Nakasero, Kampala."),
             ("Is what I share confidential?", "Yes. Everything you share with our advocates is kept confidential.")]
     faq_html = "".join(f"<details><summary>{q}</summary><p>{ans}</p></details>" for q, ans in faqs)
     wa_btns = f'<div class="talk__row"><a class="btn btn--outline" href="{tel_href()}">Call</a><a class="btn btn--outline" href="{wa}">WhatsApp</a></div>' if wa else \
@@ -524,8 +519,8 @@ def build_practice(a):
     body = f"""<main id="main">
 <section class="page-hero"><div class="wrap">
   <div class="page-hero__grid"><div><span class="eyebrow">Service</span><h1>{esc(a['name'])}</h1><p class="lede">{esc(a['intro'])}</p>{hero_cta}</div>
-    <dl class="facts"><div><dt>Consultation fee</dt><dd>{fee()}</dd></div><div><dt>Length</dt><dd>{ph('consultation_length', '[Duration]')}</dd></div>
-      <div><dt>Meet</dt><dd>Nakasero office or video</dd></div><div><dt>Pay by</dt><dd>MoMo, Airtel Money or card</dd></div></dl></div>
+    <dl class="facts"><div><dt>Length</dt><dd>{ph('consultation_length', '[Duration]')}</dd></div>
+      <div><dt>Meet</dt><dd>Nakasero office</dd></div><div><dt>Book by</dt><dd>Email</dd></div></dl></div>
 </div></section>
 <nav class="subnav" aria-label="On this page"><div class="wrap subnav__in"><span>On this page:</span>{''.join(f'<a href="#{i}">{l}</a>' for l, i in sub)}</div></nav>
 <div class="wrap with-aside"><div>
@@ -536,7 +531,7 @@ def build_practice(a):
   <section class="prose-sec" id="faqs"><h2>Frequently asked questions</h2><div class="faq">{faq_html}</div></section>
 </div>
 <aside class="aside" aria-label="Book and related areas">
-  <div class="talk"><h2>Talk to a {esc(adj)} advocate</h2><p>Book online any time. We confirm by email{' and WhatsApp' if wa else ''}.</p>
+  <div class="talk"><h2>Talk to a {esc(adj)} advocate</h2><p>Book by email any time. We confirm your appointment by email.</p>
     <a class="btn btn--primary" href="{book}">Book a consultation</a>{wa_btns}<span class="small">What you share with us is confidential.</span></div>
   <div class="other"><h3>Other services</h3>{other}<a class="link link--plain more" href="{root}capabilities.html">All {N_AREAS} services {AR}</a></div>
 </aside></div>
@@ -737,48 +732,36 @@ def build_book():
     for p in C.PARTNERS:
         adv += f'<label class="tile tile--adv"><input type="radio" name="advocate" value="{p["slug"]}"><img src="images/team/card/{p["slug"]}.webp" alt="" width="44" height="44"><span>{esc(p["name"])}<small>{esc(p["role"])}</small></span><i></i></label>'
 
-    gateway = bool(CFG.get("payment_gateway"))
-    pay = ""
-    if gateway:
-        pay = '<p class="group-label">Pay with</p><div class="pay">' + "".join(
-            f'<label class="tile"><input type="radio" name="pay" value="{v}"{" checked" if i == 0 else ""}><span>{l}</span><i></i></label>'
-            for i, (v, l) in enumerate([("mtn", "MTN MoMo"), ("airtel", "Airtel Money"), ("card", "Card")])) + "</div>"
-    else:
-        pay = f'<div class="notice"><strong>This sends a booking request.</strong>Online payment is not switched on yet. We will confirm your time by email and send payment details with the confirmation.</div>'
+    pay = f'<div class="notice"><strong>Booking by email.</strong>Submitting opens your email app with your consultation request addressed to {esc(CFG["email"])}. Send the email and we will confirm your appointment by email.</div>'
     cancel = ph("cancellation_terms", "[Cancellation and rescheduling terms]")
-    wa = wa_url()
-    help_line = (f'Need help booking? <a href="{wa}">WhatsApp</a> or <a href="{tel_href()}">call {esc(CFG["phone"])}</a>' if wa
-                 else f'Need help booking? <a href="{tel_href()}">Call {esc(CFG["phone"])}</a>')
+    help_line = f'Need help booking? <a href="{tel_href()}">Call {esc(CFG["phone"])}</a>'
 
     body = f"""<header class="book-head"><div class="wrap book-head__in">{logo(root)}<p>{help_line}</p></div></header>
 <main id="main" class="book"><div class="wrap">
   <h1>Book a consultation</h1>
-  <p class="book__sub">About 2 minutes · {fee()} · At our Nakasero office or by video</p>
+  <p class="book__sub">About 2 minutes · Book by email · At our Nakasero office</p>
   <noscript><div class="notice"><strong>JavaScript is needed for online booking.</strong>Please call {esc(CFG['phone'])} or email {esc(CFG['email'])} and we will arrange a time.</div></noscript>
   <div class="wizard">
     <form class="wcard" id="bookForm" novalidate data-book>
       <div class="stepper"><p class="stepper__now" aria-live="polite">Step <b data-step-n>1</b> of 4 · <b data-step-name>Choose a service</b></p>
         <ol><li class="is-now" data-s="1"><button type="button" tabindex="-1"><span>Choose a service</span></button></li><li data-s="2"><button type="button" tabindex="-1"><span>Advocate &amp; time</span></button></li>
-        <li data-s="3"><button type="button" tabindex="-1"><span>Your details</span></button></li><li data-s="4"><button type="button" tabindex="-1"><span>Review &amp; pay</span></button></li></ol></div>
+        <li data-s="3"><button type="button" tabindex="-1"><span>Your details</span></button></li><li data-s="4"><button type="button" tabindex="-1"><span>Review &amp; send</span></button></li></ol></div>
       <div class="wcard__in">
         <section data-step="1"><h2 tabindex="-1">What do you need help with?</h2><p class="sub">Choose the closest service. Not sure? Pick “Help me choose” and we will route you.</p>{groups}<p class="form-note is-err" data-err="area" role="alert"></p></section>
-        <section data-step="2" hidden><h2 tabindex="-1">Choose an advocate and a time</h2><p class="sub">Pick who you would like to meet, how, and when.</p>
+        <section data-step="2" hidden><h2 tabindex="-1">Choose an advocate and a time</h2><p class="sub">Pick who you would like to meet and when at our Nakasero office.</p>
           <p class="group-label">Advocate</p><div class="tiles" data-advocates>{adv}</div>
-          <p class="group-label">How would you like to meet?</p><div class="seg">
-            <label class="tile"><input type="radio" name="meeting" value="Video call" checked><span>Video call</span><i></i></label>
-            <label class="tile"><input type="radio" name="meeting" value="Nakasero office"><span>Nakasero office</span><i></i></label></div>
           <p class="group-label">Preferred date</p><div class="dates" data-dates role="group" aria-label="Preferred date"></div>
           <p class="group-label">Preferred time</p><div class="times" data-times role="group" aria-label="Preferred time"></div>
-          <p class="tz">Times are East Africa Time (EAT). We confirm your slot by email{' and WhatsApp' if wa else ''}.</p><p class="form-note is-err" data-err="when" role="alert"></p></section>
+          <p class="tz">Times are East Africa Time (EAT). We confirm your slot by email.</p><p class="form-note is-err" data-err="when" role="alert"></p></section>
         <section data-step="3" hidden><h2 tabindex="-1">Your details</h2><p class="sub">So we know who to expect and how to reach you.</p>
           <div class="form-grid"><div class="field"><label for="b-name">Full name</label><input id="b-name" name="name" autocomplete="name" required></div>
             <div class="field"><label for="b-email">Email</label><input id="b-email" name="email" type="email" autocomplete="email" required></div>
-            <div class="field"><label for="b-phone">Phone / WhatsApp</label><input id="b-phone" name="phone" type="tel" autocomplete="tel" required></div>
+            <div class="field"><label for="b-phone">Phone</label><input id="b-phone" name="phone" type="tel" autocomplete="tel" required></div>
             <div class="field"><label for="b-co">Company or organisation <span class="opt">(optional)</span></label><input id="b-co" name="company" autocomplete="organization"></div>
             <div class="field full"><label for="b-note">What is this about? <span class="opt">(optional)</span></label><textarea id="b-note" name="note" maxlength="600"></textarea>
               <span class="hint">A line or two is enough. Please keep sensitive details for the consultation itself.</span></div></div>
           <label class="check"><input type="checkbox" name="consent" required><span>I agree that {NAME} may use these details to arrange my consultation.</span></label><p class="form-note is-err" data-err="consent" role="alert"></p></section>
-        <section data-step="4" hidden><h2 tabindex="-1">Review and confirm</h2><p class="sub">Check everything looks right.</p>
+        <section data-step="4" hidden><h2 tabindex="-1">Review and send</h2><p class="sub">Check everything looks right.</p>
           <dl class="review" data-review></dl>{pay}</section>
         <section data-step="done" hidden class="done" aria-live="polite"></section>
       </div>
@@ -788,15 +771,14 @@ def build_book():
       <div><dt>Service</dt><dd data-sum="area" class="is-empty">Not chosen yet</dd></div>
       <div><dt>Advocate</dt><dd data-sum="advocate" class="is-empty">First available</dd></div>
       <div><dt>When</dt><dd data-sum="when" class="is-empty">Not chosen yet</dd></div>
-      <div><dt>Meeting</dt><dd data-sum="meeting">Video call</dd></div></dl>
-      <div class="total"><span>Consultation fee</span><strong>{fee()}</strong></div>
+      <div><dt>Location</dt><dd data-sum="meeting">Nakasero office</dd></div></dl>
       <ul><li>{CHECK_I}<span>Confidential from the first message</span></li>
-      <li>{CHECK_I}<span>{'Receipt by email and WhatsApp' if gateway else 'Confirmation by email' + (' and WhatsApp' if wa else '')}</span></li>
+      <li>{CHECK_I}<span>Booked and confirmed by email</span></li>
       <li>{CHECK_I}<span>{cancel}</span></li></ul></aside>
   </div>
 </div></main>
 {mini_foot()}"""
-    page("book.html", "Book a consultation", "Book a consultation with an advocate at Heartland Advocates. Choose a service, pick a time and meet at our Nakasero office or by video.", body, chrome=False, reveal=False)
+    page("book.html", "Book a consultation", "Book a consultation with an advocate at Heartland Advocates. Choose a service, pick a time and send your booking request by email to meet at our Nakasero office.", body, chrome=False, reveal=False)
     # chrome=False skips overlays; booking has its own slim header, no search/menu needed
 
 
@@ -811,8 +793,8 @@ def write_data():
     advocates = [dict(slug=p["slug"], name=p["name"], role=p["role"], focus=p["focus"]) for p in C.PARTNERS]
     data = {
         "cfg": {
-            "email": CFG["email"], "phone": CFG["phone"], "whatsapp": CFG.get("whatsapp"), "fee": CFG.get("consultation_fee"),
-            "endpoint": CFG.get("forms_endpoint"), "gateway": CFG.get("payment_gateway"), "booking": CFG["booking"], "firm": NAME,
+            "email": CFG["email"], "phone": CFG["phone"], "whatsapp": CFG.get("whatsapp"),
+            "endpoint": CFG.get("forms_endpoint"), "booking": CFG["booking"], "firm": NAME,
         },
         "areas": [dict(slug=a["slug"], name=a["name"], lead=a["lead"]) for a in C.AREAS],
         "advocates": advocates,

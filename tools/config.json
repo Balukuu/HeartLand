@@ -1,7 +1,7 @@
 {
   "_readme": "Facts about the firm. Anything set to null renders as a visible [placeholder] on the site (or hides the feature that needs it). Edit here, then run: python3 tools/build.py",
 
-  "site_url": "https://balukuu.github.io/HeartLand",
+  "site_url": "https://hladvocates.com",
   "_site_url_hint": "Where the site is live. GitHub Pages project site for now; when a custom domain is connected, change this to e.g. https://www.hladvocates.com and rebuild.",
   "tagline": "Empowering Ambition, Leading Change.",
 
@@ -15,7 +15,7 @@
   "office_hours": null,
   "_office_hours_hint": "e.g. \"Mon–Fri, 8:30am–5:00pm\"",
 
-  "consultation_fee": "UGX 500,000",
+  "consultation_fee": null,
   "_consultation_fee_hint": "e.g. \"UGX 150,000\"",
   "consultation_length": null,
   "_consultation_length_hint": "e.g. \"45 minutes\"",
